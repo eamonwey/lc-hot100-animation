@@ -17,7 +17,7 @@ window.LC_PROBLEMS = [
 
   /* ---------- 滑动窗口 ---------- */
   {order:8,  num:3,   slug:'longest-substring-without-repeating-characters', title:'无重复字符的最长子串', diff:'中等', cat:'滑动窗口', approach:'右针扩张 + 左针收缩，集合查重', input:{s:'abcabcbb'}},
-  {order:9,  num:438, slug:'find-all-anagrams-in-a-string', title:'找到字符串中所有字母异位词', diff:'中等', cat:'滑动窗口', approach:'定长窗口 + 计数差', input:{s:'cbaebabacd', p:'abc'}},
+  {order:9,  num:438, slug:'find-all-anagrams-in-a-string', title:'找到字符串中所有字母异位词', diff:'中等', cat:'滑动窗口', approach:'定长窗口 + 26 位计数数组对比', input:{s:'cbaebabacd', p:'abc'}},
 
   /* ---------- 子串 ---------- */
   {order:10, num:560, slug:'subarray-sum-equals-k', title:'和为 K 的子数组', diff:'中等', cat:'子串', approach:'前缀和 + 哈希表', input:{nums:[1,1,1], k:2}},

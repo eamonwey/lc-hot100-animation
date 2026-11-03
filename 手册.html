@@ -151,31 +151,26 @@
             # 第 i 到 rk 个字符是一个极长的无重复字符子串
             ans = max(ans, rk - i + 1)
         return ans
-</pre><p class="cx">时间 O(n)（i、rk 都只向右走） · 空间 O(min(n, |Σ|))（窗口字符集合）</p><p class="lnk"><a href="pages/p008.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P009 · LC438</span> 找到字符串中所有字母异位词 <span class="df d2">中等</span></h3><p class="ap">解法: 定长窗口 + 计数差</p><p class="idea">💡 别每次重排再比较——用"计数差"记账：进窗补一笔、滑出退一笔，账本恰好全平（differ = 0）的瞬间，定长窗口就是 p 的异位词。</p><pre class="code">class Solution:
-    def findAnagrams(self, s, p):
-        m = len(p)
-        cnt = {}                        # 计数差 = 窗口 - 需求 (负 = 还缺)
-        for c in p:
-            cnt[c] = cnt.get(c, 0) - 1  # 先把 p 的账记成欠着
-        differ = len(cnt)               # 账没平的字符种类数
-        ans = []
-        for r, c in enumerate(s):
-            cnt[c] = cnt.get(c, 0) + 1  # 右端进窗, 补一笔
-            if cnt[c] == 0:
-                differ -= 1             # 这笔刚好平了
-            elif cnt[c] == 1:
-                differ += 1             # 反倒多出来了
-            if r &gt;= m:                  # 窗口超长, 左端滑出
-                d = s[r - m]
-                cnt[d] -= 1
-                if cnt[d] == 0:
-                    differ -= 1
-                elif cnt[d] == -1:
-                    differ += 1
-            if r &gt;= m - 1 and differ == 0:
-                ans.append(r - m + 1)   # 账全平 -&gt; 命中一段异位词
+</pre><p class="cx">时间 O(n)（i、rk 都只向右走） · 空间 O(min(n, |Σ|))（窗口字符集合）</p><p class="lnk"><a href="pages/p008.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P009 · LC438</span> 找到字符串中所有字母异位词 <span class="df d2">中等</span></h3><p class="ap">解法: 定长窗口 + 26 位计数数组对比</p><p class="idea">💡 窗口固定为 pl 格：先数好首个窗口和 p，再每轮移出一个、移入一个；sc 与 pc 的 26 个槽全部相等，就记录当前窗口起点。</p><pre class="code">class Solution:
+    def findAnagrams(self, s: str, p: str) -&gt; list[int]:
+        sl,pl=len(s),len(p)
+        sc=[0]*26
+        pc=[0]*26
+        ans=[]
+        if sl&lt;pl:
+            return []
+        for i in range(pl):
+            sc[ord(s[i])-97]+=1
+            pc[ord(p[i])-97]+=1
+        if sc==pc:
+            ans.append(0)
+        for i in range(sl-pl):
+            sc[ord(s[i])-97]-=1
+            sc[ord(s[i+pl])-97]+=1
+            if sc==pc:
+                ans.append(i+1)
         return ans
-</pre><p class="cx">时间 O(|s| + |p|)　·　空间 O(|Σ|)（账本最多装出现过的字符种类）</p><p class="lnk"><a href="pages/p009.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/find-all-anagrams-in-a-string/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-子串">🧵 子串</h2><section class="card d2"><h3><span class="pn">P010 · LC560</span> 和为 K 的子数组 <span class="df d2">中等</span></h3><p class="ap">解法: 前缀和 + 哈希表</p><p class="idea">💡 子数组的和 = 两段前缀相减。在第 i 格查"前缀和等于 pre−k 的旧前缀有几个"，一个旧前缀对应一段答案——哈希账本把 O(n²) 压成 O(n)，还不怕负数。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(pl + 26·(sl-pl+1))（sl≥pl 时；字母表固定为 26，简写 O(sl+pl)） · 辅助空间 O(26)（不计答案）</p><p class="lnk"><a href="pages/p009.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/find-all-anagrams-in-a-string/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-子串">🧵 子串</h2><section class="card d2"><h3><span class="pn">P010 · LC560</span> 和为 K 的子数组 <span class="df d2">中等</span></h3><p class="ap">解法: 前缀和 + 哈希表</p><p class="idea">💡 子数组的和 = 两段前缀相减。在第 i 格查"前缀和等于 pre−k 的旧前缀有几个"，一个旧前缀对应一段答案——哈希账本把 O(n²) 压成 O(n)，还不怕负数。</p><pre class="code">class Solution:
     def subarraySum(self, nums, k):
         pre = 0                        # 当前前缀和
         cnt = {0: 1}                   # 账本: 前缀和 -&gt; 出现次数
