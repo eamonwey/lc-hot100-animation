@@ -31,11 +31,23 @@ function parseListStr(str){
   overCap(items.length);
   return items.map(x => (x === 'null' || x === 'None') ? null : (isNaN(Number(x)) ? x : Number(x)));
 }
-function parseGridStr(str){
-  const rows = String(str).trim().split(/\n|;/).map(line =>
-    line.replace(/^\[|\]$/g,'').split(/[,\s，]+/).filter(x => x !== '')
-        .map(x => (x === 'null' || x === 'None') ? null : (isNaN(Number(x)) ? x.trim() : Number(x)))
-  ).filter(r => r.length);
+/* asStr=true(表单字段 str:true): 每格按字符串读入, 用于力扣的字符矩阵题(如 LC200 的 '1'/'0')。
+   两种写法都能识别: 每行一串 "1,1,0", 或直接粘贴力扣的 [["1","1","0"],["1","0","0"]](整串写在一行也行) */
+function parseGridStr(str, asStr){
+  const s0 = String(str).trim();
+  const cell = x => asStr ? String(x).trim().replace(/^["']|["']$/g, '')
+               : (x == null || x === 'null' || x === 'None') ? null : (isNaN(Number(x)) ? String(x).trim() : Number(x));
+  let rows = null;
+  if(s0[0] === '['){                 // 先按 JSON 解析嵌套数组; 不是规整的二维数组就退回逐行解析
+    try{
+      const a = JSON.parse(s0);
+      if(Array.isArray(a) && a.every(r => Array.isArray(r))) rows = a.map(r => r.map(cell));
+    }catch(e){}
+  }
+  if(!rows) rows = s0.split(/\n|;/).map(line =>
+    line.replace(/[\[\]]/g, '').split(/[,\s，]+/).filter(x => x !== '').map(cell)
+  );
+  rows = rows.filter(r => r.length);
   overCap(rows.length);
   rows.forEach(r => overCap(r.length));
   return rows;
@@ -386,7 +398,7 @@ function boot(){
         input[f.key] = v;
       }
       else if(f.type === 'str') input[f.key] = el.value;
-      else if(f.type === 'grid') input[f.key] = LC.parseGridStr(el.value);
+      else if(f.type === 'grid') input[f.key] = LC.parseGridStr(el.value, f.str === true);
       else if(f.type === 'strlist') input[f.key] = LC.parseArrStr(el.value);
       else if(f.type === 'json') input[f.key] = JSON.parse(el.value);
       else if(f.type === 'list' || f.type === 'tree') input[f.key] = LC.parseListStr(el.value);

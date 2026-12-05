@@ -18,42 +18,43 @@ LC.register({
   method: 'findKthLargest',
 
   lede: '题目：找数组里<b>第 k 大</b>的元素（[3,2,1,5,6,4] 里第 2 大是 <b>5</b>）。' +
-        '全排序 O(n log n) 太客气——<span class="var o">快速选择</span>只排"有用的那一半"：' +
-        '先记住<span class="var v">第 k 大 = 升序排好后的下标 n − k</span>，每趟 <span class="var r">partition</span> 拿末位当基准、把比它小的换到左边，' +
-        '归位后看基准落在哪：正好是目标下标就收工，否则只进左段或右段<b>一段</b>继续。动画里紫圈 = 基准，蓝 = 已归到"小于区"，绿 = 归属已定。',
+        '全排序 O(n log n) 太客气——<span class="var o">快速选择</span>只排"有用的那一段"：' +
+        '先记住<span class="var v">第 k 大 = 升序排好后的下标 n − k</span>，每趟 <span class="var r">partition</span> 随机挑一个基准值，' +
+        '把区间切成"小于它｜等于它｜大于它"三段，再看目标下标落在哪段，只进那一段继续。' +
+        '动画里蓝 = 小于区，紫 = 等于区，绿 = 大于区，灰 = 区间外、不用再管。',
 
   roles: [
-    {c:'violet', code:'pivot', text:'基准：取搜索区间的末位'},
-    {c:'blue',   code:'i',     text:'坑位：下一个"小于 pivot"该去的地方'},
-    {c:'orange', code:'j',     text:'扫描指针'},
-    {c:'green',  code:'区间外', text:'归属已定，不再参与'},
-    {c:'red',    code:'p',     text:'partition 后 pivot 的归位点'}
+    {c:'blue',   code:'i',        text:'左指针：[lo, i) 全部小于 pivot'},
+    {c:'orange', code:'cur',      text:'扫描指针：正在检查的格子'},
+    {c:'green',  code:'j',        text:'右指针：(j, hi] 全部大于 pivot'},
+    {c:'violet', code:'[i, cur)', text:'等于区：全部等于 pivot'},
+    {c:'grey',   code:'区间外',    text:'归属已定，不再参与'}
   ],
 
-  codeTitle: '跟着高亮读代码——<code>if a[j] &lt; pivot</code> 变<span style="color:var(--green)">绿</span>＝比基准小、换到左边；变<span style="color:var(--red)">红</span>＝不动。<code>if p == k</code> 变<span style="color:var(--green)">绿</span>＝命中目标下标，收工返回。',
+  codeTitle: '跟着高亮读代码——<code>if a[cur] &lt; pivot</code> 变<span style="color:var(--green)">绿</span>＝比基准小、换进左段；变<span style="color:var(--red)">红</span>＝不小，再看 <code>elif a[cur] &gt; pivot</code>。<code>else: return nums[k]</code> 变<span style="color:var(--green)">绿</span>＝目标下标落进"等于区"，收工。',
 
   legend: [
-    {c:'violet', text:'pivot 基准（末位）'},
+    {c:'violet', text:'[i, cur) 已确认 == pivot'},
     {c:'blue',   text:'[lo, i) 已确认 < pivot'},
-    {c:'orange', text:'j 正在扫描'},
-    {c:'green',  text:'搜索区间外（归属已定）'},
-    {c:'red',    text:'p = pivot 归位点'}
+    {c:'orange', text:'cur 正在检查'},
+    {c:'green',  text:'(j, hi] 已确认 > pivot'},
+    {c:'grey',   text:'区间外：归属已定，不再参与'}
   ],
 
-  idea: '第 k 大 = 升序下标 n − k。每趟 partition 让 pivot 归位：p == k 直接收工；p < k 只进右段，p > k 只进左段——每趟平均砍一半，平均 O(n)。',
+  idea: '第 k 大 = 升序下标 n − k。每趟随机挑基准、三路切分成"小于｜等于｜大于"三段，k 落在哪段就只进哪段——相等的一整段一次定位，期望 O(n)。',
 
   qa: [
     {q:'为什么"第 k 大"要变成下标 n − k？',
      a:'把数组<b>升序</b>排好后，最大的数在下标 n−1，第 2 大在 n−2……第 k 大正好在 <b>n − k</b>。例：[3,2,1,5,6,4] 升序是 [1,2,3,4,5,6]，第 2 大 = 5 = nums[6−2] = nums[4]。变成下标后，问题就成了"找排好序后站在 n−k 位置上的数"。'},
-    {q:'partition 做了什么？',
-     a:'拿区间末位当 <b>pivot</b>。j 从左往右扫：比 pivot 小就和坑位 i 交换、i 右移——扫完后 [lo, i) 全是小的，[i, hi) 全是 ≥ 的。最后把 pivot 和 a[i] 一换，pivot 站到它的<b>最终位置</b> p = i 上：左边全比它小，右边全比它大。'},
-    {q:'为什么每趟只用进一段？partition 后两边不用都看吗？',
-     a:'pivot 归位后，<b>p 这个位置已经是最终答案位</b>：左段所有数 < nums[p] ≤ 右段所有数。目标下标 k 要是小于 p，答案只可能在左段；大于 p 只可能在右段。另一段整个扔掉——这就是比快排快的原因（快排两段都要）。'},
-    {q:'平均 O(n) 怎么来的？最坏呢？',
-     a:'理想情况每趟砍一半：n + n/2 + n/4 + … = 2n，平均 O(n)。最坏（每次 pivot 恰好是极值，如已排序数组取末位）退化成 O(n²)；工程上会先随机抽一个数换到末位再 partition 来避开。本页按题意"取末位"演示。'}
+    {q:'partition 做了什么？三根指针各管什么？',
+     a:'先随机挑一个 <b>pivot</b>，再用三根指针把区间切成四块：<b>[lo, i) 全小于 pivot</b>、<b>[i, cur) 全等于 pivot</b>、[cur, j] 是还没看过的待定区、<b>(j, hi] 全大于 pivot</b>。cur 每看一个数就把它归进对应的段：小的换到左边（i 右移），大的换到右边（j 左移），相等的原地不动、cur 直接跳过。扫完时待定区清空，整个区间 = 小于段 ｜ 等于段 ｜ 大于段，把等于段的两端 p、q 交回主循环。'},
+    {q:'为什么每趟只用进一段？切完两边不用都看吗？',
+     a:'切分完，三段的归属全定了：[lo, p) 的数都 < pivot，[p, q] 的数都 == pivot，(q, hi] 的数都 > pivot。目标下标 k 若小于 p，答案只可能在左段；大于 q 只可能在右段；落在 [p, q] 里，答案就是 pivot 本身。另外两段整个扔掉——这就是比快排快的原因（快排两段都要递归）。'},
+    {q:'期望 O(n) 怎么来的？两个补丁各防什么？',
+     a:'随机基准下，每趟期望砍掉一大半：n + n/2 + n/4 + … ≈ 2n，期望 O(n)。有两个经典的退化陷阱：<b>固定取末位当基准</b>时，已排序数组每趟只能砍掉 1 个，变成 n + (n−1) + … ≈ n²/2——所以先 <code>random.randint</code> 随机抽基准；<b>大量重复值</b>时，两路切分（只分"小于｜不小于"）会让所有等于基准的数挤在同一边，每趟同样砍不掉多少——所以用三路切分，把"等于"的一整段一次定位。两个补丁一起打，n = 10⁵ 的升序或全等数组都能在几十毫秒内出结果。'}
   ],
 
-  complexity: '平均时间 O(n)（每趟期望砍半）　·　最坏 O(n²)　·　空间 O(1)（原地 partition，只递归/循环一段）',
+  complexity: '期望时间 O(n)（随机基准，每趟期望砍掉一大半；大量重复值也不退化）　·　空间 O(1)（原地切分）',
 
   form: [
     {key:'nums', label:'nums', type:'arr', def:[3,2,1,5,6,4]},
@@ -66,68 +67,73 @@ LC.register({
     {label:'有重复 [3,2,3,1,2,4,5,5,6] k=4', values:{nums:[3,2,3,1,2,4,5,5,6], k:4}}
   ],
 
-  code: `class Solution:
+  code: `import random                      # 随机选基准, 防止有序/全等数据退化成 O(n²)
+
+class Solution:
     def findKthLargest(self, nums, k):
         k = len(nums) - k             # 第 k 大 = 升序下标 n-k
         lo, hi = 0, len(nums) - 1
         while True:
-            p = self.partition(nums, lo, hi)   # 分一趟, pivot 归位到 p
-            if p == k:
-                return nums[p]        # 正好落在目标下标
-            elif p < k:
-                lo = p + 1            # 答案在右段
-            else:
-                hi = p - 1            # 答案在左段
+            p, q = self.partition(nums, lo, hi)   # 三路切分后 基准值 占据 [p, q]
+            if k < p: hi = p - 1      # 答案在左段(比基准小的那堆)
+            elif k > q: lo = q + 1    # 答案在右段(比基准大的那堆)
+            else: return nums[k]      # 正好落在与基准相等的那一段
     def partition(self, a, lo, hi):
-        pivot = a[hi]                 # 拿末位当基准
-        i = lo                        # i: 下一个"小于 pivot"的坑位
-        for j in range(lo, hi):
-            if a[j] < pivot:          # 比 pivot 小 -> 换到左边
-                a[i], a[j] = a[j], a[i]
-                i += 1
-        a[i], a[hi] = a[hi], a[i]     # pivot 归位
-        return i
+        pivot = a[random.randint(lo, hi)]         # 随机挑一个值当基准
+        i, cur, j = lo, lo, hi
+        while cur <= j:              # 三路切分: 小于基准 | 等于基准 | 大于基准
+            if a[cur] < pivot:
+                a[i], a[cur] = a[cur], a[i]       # 小的换到左边
+                i += 1; cur += 1
+            elif a[cur] > pivot:
+                a[cur], a[j] = a[j], a[cur]       # 大的换到右边(换过来的还没看过, cur 不动)
+                j -= 1
+            else:
+                cur += 1            # 等于基准: 原地不动, 直接跳过
+        return i, j
 `,
 
   sol(input){
     const a = (input.nums || []).slice();
-    let k = a.length - (input.k || 0);
-    let lo = 0, hi = a.length - 1;
-    const part = (lo, hi) => {
-      const pivot = a[hi];
-      let i = lo;
-      for(let j = lo; j < hi; j++){
-        if(a[j] < pivot){ const t = a[i]; a[i] = a[j]; a[j] = t; i++; }
-      }
-      const t = a[i]; a[i] = a[hi]; a[hi] = t;
-      return i;
-    };
+    const k = a.length - (input.k || 0);
     if(k < 0 || k >= a.length || a.length === 0) return null;
+    // 与 Python 同逻辑(随机基准 + 三路切分)。随机数用"输入内容"做种子: 同一输入每次演示抽到同一个基准
+    let seed = 109;                  // 种子常数须与 steps 相同(取 109: 官方用例在这个种子下会演示两趟切分)
+    a.concat([k]).forEach(x => { seed = Math.imul(seed ^ (x | 0), 16777619) >>> 0; });
+    seed = seed || 1;
+    const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed; };
+    let lo = 0, hi = a.length - 1;
     while(true){
-      const p = part(lo, hi);
-      if(p === k) return a[p];
-      else if(p < k) lo = p + 1;
-      else hi = p - 1;
+      const pivot = a[lo + rnd() % (hi - lo + 1)];
+      let i = lo, cur = lo, j = hi;
+      while(cur <= j){
+        if(a[cur] < pivot){ const t = a[i]; a[i] = a[cur]; a[cur] = t; i++; cur++; }
+        else if(a[cur] > pivot){ const t = a[cur]; a[cur] = a[j]; a[j] = t; j--; }
+        else cur++;
+      }
+      if(k < i) hi = i - 1;
+      else if(k > j) lo = j + 1;
+      else return a[k];
     }
   },
   expected: 5,
 
   quiz: [
-    {q:'「p 偏小」后直接 lo = p + 1,把左段整个扔掉——凭什么敢扔?',
-     options:['左段已经排好序了,反正用不上','partition 的不变式:p 左边所有数 &lt; nums[p] ≤ 右边所有数,所以升序后的 k 号位绝不可能落在左段','因为左段的数都特别小,找第 k 大没意义'],
+    {q:'切分完拿到等于段的两端 p、q。若 k &gt; q,直接 lo = q + 1,把 q 左边的格子全扔掉——凭什么敢扔?',
+     options:['左边已经排好序了,反正用不上','切分的不变式:q 左边(含等于段)所有数 ≤ pivot &lt; 右边所有数,所以升序后的 k 号位绝不可能落在左边','因为左边的数都特别小,找第 k 大没意义'],
      answer:1,
-     explain:'pivot 归位到 p 的那一刻,这条不变式就被敲定了:p 恰好站在它升序后的最终位置,左边全是比它小的、右边全是 ≥ 它的。目标下标 k &gt; p 说明答案比 nums[p] 大,只可能在右段——左段整个扔掉零风险。快排两段都要递归,这里只走一段,这正是快速选择平均 O(n) 的来源。选项 0 错在数组根本没排序,只是"归属已定"。',
-     jumpTo:15},
+     explain:'三路切分结束时,区间被整理成"小于 pivot ｜ 等于 pivot ｜ 大于 pivot"三段,等于段恰好是 [p, q]。q 左边每一个数都 ≤ pivot,它们升序后全部排在下标 q 及其左边;k > q 说明目标比 pivot 大,答案只可能在 (q, hi] 里——左边整段扔掉零风险。选项 0 错在数组并没有整体排序,只是"归属已定"。这就是快速选择期望 O(n) 的来源:快排两段都要递归,这里只走一段。',
+     jumpTo:18},
     {q:'nums = [7,6,9,3,1],k = 2,第 2 大的元素是?',
      options:['9','7','6'],
      answer:1,
-     explain:'先换算目标下标:第 k 大 = 升序下标 n − k = 5 − 2 = 3,也就是"升序排好后站在 3 号位的数"。升序 [1,3,6,7,9],3 号位是 7——比 7 大的恰好只有 9 一个,7 稳坐第 2 大。选 9 是把"第 k 大"当成了最大值,选 6 的是按"第 k 小"(下标 k)在数——方向别搞反:第 k 大从大到小数,换算成下标要拿 n 去减。',
+     explain:'先换算目标下标:第 k 大 = 升序下标 n − k = 5 − 2 = 3,也就是"升序排好后站在 3 号位的数"。升序 [1,3,6,7,9],3 号位是 7——比 7 大的恰好只有 9 一个,7 稳坐第 2 大。选 9 是把"第 k 大"当成了最大值,选 6 的按"第 k 小"(下标 k)在数——方向别搞反:第 k 大从大到小数,换算成下标要拿 n 去减。',
      jumpTo:1},
-    {q:'每趟平均砍一半,n + n/2 + n/4 + … ≈ 2n → 平均 O(n)。那什么输入会让它退化到最坏 O(n²)?',
-     options:['元素里有大量重复值时','数组已经(升序)排好序时——本页取末位当基准,每趟只能把区间砍掉 1 个,退化成 n + (n−1) + … ≈ n²/2','k 特别靠近 n 时必然退化'],
+    {q:'两个补丁各防什么?"随机抽基准"和"三路切分",分别是为了避免哪种输入让快速选择退化到 O(n²)?',
+     options:['都是为了防止数组已经排好序','随机基准防"已排序数组"(固定取末位时每趟只砍 1 个);三路切分防"大量重复值"(等于基准的数挤在一边,每趟砍不掉多少)','都是为了省内存'],
      answer:1,
-     explain:'拿末位当基准,在升序数组上每一趟 partition 都只能归位区间里最小的那个数,区间每次只缩 1——n 趟每趟 O(区间长),总计 O(n²)。和重复值、k 的位置都没有必然关系(重复值只会让某趟分得偏,不改变期望)。工程上的补救:先随机抽一个数换到末位再分区,让"恰好取到极值"的概率趋近于零。',
-     jumpTo:3},
+     explain:'固定取末位当基准时,升序数组每趟的基准都是区间最小值,切完只能扔掉 1 个格子——n + (n−1) + … ≈ n²/2;随机抽取让"每趟都踩中最值"的概率小到可以忽略。但随机救不了大量重复值:若 10 万个数全是 7,不管抽谁当基准,和它相等的总占绝大多数;两路切分会让这些 7 全挤在同一边,每趟还是只砍掉一点。三路切分把"等于基准"的整段一次定位,k 落在段里直接返回——重复值再多也是期望 O(n)。',
+     jumpTo:3}
   ],
 
   steps(input){
@@ -137,142 +143,136 @@ LC.register({
     const kOrig = input.k;
     const k = n - kOrig;             // 目标下标（快照定死）
     let lo = 0, hi = n - 1;
-    let pLast = null;
 
-    const part = (lo, hi) => {       // 与 Python 同逻辑
-      const pivot = a[hi];
-      let i = lo;
-      for(let j = lo; j < hi; j++){
-        if(a[j] < pivot){ const t = a[i]; a[i] = a[j]; a[j] = t; i++; }
-      }
-      const t = a[i]; a[i] = a[hi]; a[hi] = t;
-      return i;
-    };
+    /* 随机基准要与 sol 同款: 用输入内容做种子的 xorshift32, 同一输入每次演示抽到同一个基准(动画可复现)。
+       常数 109 是筛出来的: 官方用例 [3,2,1,5,6,4] k=2 在它之下第一趟三种情况都演到、切完 k 落在右段, 第二趟命中, 两趟讲完整个流程 */
+    let seed = 109;
+    a.concat([k]).forEach(x => { seed = Math.imul(seed ^ (x | 0), 16777619) >>> 0; });
+    seed = seed || 1;
+    const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed; };
 
     /* ---- 快照绘制（铁律 5） ---- */
     const draw = (o) => (v) => {
       v.arr('nums', o.arr, {
-        label:'数组 <code>nums</code>　·　搜索区间 [' + o.lo + ', ' + o.hi + ']（原地 partition）',
+        label:'数组 <code>nums</code>　·　搜索区间 [' + o.lo + ', ' + o.hi + ']（原地切分）',
         states:o.nst || {}, markers:o.mk || [], labels:o.labels || {}
       });
-      v.vars('vars', {目标下标k:o.k, lo:o.lo, hi:o.hi, pivot:o.pivot, i:o.iv, j:o.jv, p:o.pv},
+      v.vars('vars', {目标下标k:o.k, lo:o.lo, hi:o.hi, pivot:o.pivot, i:o.iv, cur:o.cv, j:o.jv, p:o.pv, q:o.qv},
         {label:'当前状态', hl:o.hlv || []});
-      v.text('goal', '第 ' + o.kOrig + ' 大 → 升序下标 <code>n − k = ' + o.k + '</code>：找到排好序后站在 ' + o.k + ' 号位的数', {small:true});
+      v.text('goal', '第 ' + o.kOrig + ' 大 → 升序下标 <code>n − k = ' + o.k + '</code>：找到排好序后站在 ' + o.k + ' 号位的数', {small:true, html:true});
       if(o.res !== undefined) v.result(o.res, {label:'第 ' + o.kOrig + ' 大元素'});
     };
     const snap = (extra) => Object.assign({
       arr: a.slice(), nst:{}, mk:[], labels:{},
       k:k, kOrig:kOrig, lo:lo, hi:hi,
-      pivot:'—', iv:'—', jv:'—', pv:'—', hlv:[]
+      pivot:'—', iv:'—', cv:'—', jv:'—', pv:'—', qv:'—', hlv:[]
     }, extra);
-    const zoneStates = (opt) => {
-      // opt: {pivotIdx, iIdx, jIdx, pIdx}
+    // 切分中的四段: [lo,i) 小于(蓝 in) | [i,cur) 等于(紫 target) | [cur,j] 待定(cur 橙) | (j,hi] 大于(绿 done); 区间外 = 不再参与(灰 muted)
+    const zoneStates = (z) => {
       const s = {};
-      for(let t = 0; t < n; t++){
-        if(t < lo || t > hi) s[t] = 'done';
+      for(let t = 0; t < n; t++) if(t < lo || t > hi) s[t] = 'muted';
+      if(!z) return s;
+      for(let t = lo; t <= hi; t++){
+        if(t < z.i) s[t] = 'in';
+        else if(t < z.cur) s[t] = 'target';
+        else if(t > z.j) s[t] = 'done';
       }
-      for(let t = lo; t < hi; t++){
-        if(opt.iIdx != null && t < opt.iIdx) s[t] = 'in';
-      }
-      if(opt.pivotIdx != null) s[opt.pivotIdx] = 'pivot';
-      if(opt.jIdx != null && opt.jIdx < hi) s[opt.jIdx] = s[opt.jIdx] === 'in' ? 'in' : 'active';
-      if(opt.pIdx != null) s[opt.pIdx] = 'target';
+      if(z.cur <= z.j) s[z.cur] = 'active';
       return s;
     };
-    const mk = (o) => {
-      const m = [];
-      if(o.iIdx != null && o.iIdx <= o.jMax) m.push({name:'i', idx:o.iIdx, cls:'mr', text:'▲ i'});
-      if(o.jIdx != null && o.jIdx < n) m.push({name:'j', idx:o.jIdx, cls:'mi', text:'▲ j'});
-      return m;
-    };
+    const mk = (z) => [
+      {name:'i', idx:z.i, cls:'mr', text:'▲ i'},
+      {name:'cur', idx:z.cur, cls:'mi', text:'▲ cur'},
+      {name:'j', idx:z.j, cls:'mg', text:'▲ j'}
+    ];
+    const pqLabels = (p, q) => (p === q ? {['' + p]:'p = q = ' + p} : {['' + p]:'p = ' + p, ['' + q]:'q = ' + q});
 
-    F.push({hl:[1,2,3,4], tag:'换算目标', cls:'t-grey',
-      msg:'先把"第 ' + kOrig + ' 大"翻译成下标语言：数组<b>升序</b>排好后，最大值站在 n−1 号位、第 2 大在 n−2 号位……所以第 ' + kOrig + ' 大就是下标 <b>n − k = ' + n + ' − ' + kOrig + ' = ' + k + '</b>（下方灰字也标着这个目标）。接下来的任务不是排序，而是每趟 partition 把一个数<b>送回它的最终位置</b>：送到位的下标正好是 ' + k + ' 就收工，不是就只去它左边或右边<b>一半</b>继续找。',
+    F.push({hl:[1,2,3,4,5,6], tag:'换算目标', cls:'t-grey',
+      msg:'先把"第 ' + kOrig + ' 大"翻译成下标语言：数组<b>升序</b>排好后，最大值站在 n−1 号位、第 2 大在 n−2 号位……所以第 ' + kOrig + ' 大就是下标 <b>n − k = ' + n + ' − ' + kOrig + ' = ' + k + '</b>（下方灰字也标着这个目标）。接下来的任务不是排序，而是每趟 partition 把搜索区间切成三段——<b>比基准小的 ｜ 等于基准的 ｜ 比基准大的</b>——再看目标下标 ' + k + ' 落在哪一段，只进那一段继续找，另外两段直接扔掉。',
       do: draw(snap())});
 
     if(!(kOrig >= 1 && kOrig <= n)){
-      F.push({hl:[3], no:3, tag:'k 越界', cls:'t-red',
+      F.push({hl:[5], no:5, tag:'k 越界', cls:'t-red',
         msg:'k = ' + kOrig + ' 不在 1..' + n + ' 范围内，题目保证不会这样输入——请检查 k。',
         do: draw(snap())});
       return F;
     }
 
     while(true){
-      F.push({hl:[5,6,13], tag:'partition [' + lo + '..' + hi + ']', cls:'t-blue',
-        msg:'对当前搜索区间 <b>[' + lo + ', ' + hi + ']</b> 来一趟 partition。目标一句话：<b>选个基准，把比它小的全换到左边，比它大的留在右边</b>，基准自己则站到一个"以后永不再动"的最终位置。绿色格子（区间外）都是前几趟已归位的数，这趟碰都不碰——每做一趟，就有一个位置被永久敲定。',
+      const r = lo + rnd() % (hi - lo + 1);     // 本次随机抽中的下标(与 sol 同款随机数)
+      const pivot = a[r];
+      F.push({hl:[7,8,12], tag:'partition [' + lo + '..' + hi + ']', cls:'t-blue',
+        msg:'对当前搜索区间 <b>[' + lo + ', ' + hi + ']</b> 来一趟 partition。这趟的目标不是让某一个数"归位"，而是<b>把整个区间整理成三段</b>：比基准小的全挪到左边、和基准相等的集中在中间、比基准大的全挪到右边。灰色格子是区间外的数——前几趟已经确定归属，这趟碰都不碰。',
         do: draw(snap())});
+      F.push({hl:[13], ok:13, tag:'随机选基准', cls:'t-violet',
+        msg:'<code>random.randint(' + lo + ', ' + hi + ')</code> 在区间里随机抽中下标 <b>' + r + '</b>，于是 <code>pivot = a[' + r + '] = ' + pivot + '</code>。为什么随机抽？固定拿末位当基准的话，遇到已经升序排好的数组，每趟基准都是区间最小值、只能砍掉 1 个格子，n 趟下来是 O(n²)；随机抽取让"每趟都踩中最值"的概率小到可以忽略。注意 pivot 现在是一个<b>数值</b>，不绑定某一格——区间里所有等于 ' + pivot + ' 的格子最后会连成中间那一段。',
+        do: draw(snap({nst:Object.assign(zoneStates(null), {[r]:'pivot'}), labels:{[r]:'抽中'}, pivot:pivot}))});
 
-      const pivot = a[hi];
-      F.push({hl:[14], tag:'选基准', cls:'t-violet',
-        msg:'<code>pivot = a[' + hi + '] = ' + pivot + '</code>：拿区间<b>末位</b>当基准（紫圈）。为什么挑末位？只为好写——一句 <code>a[hi]</code> 就拿到（代价：已排序数组会退化成 O(n²)，工程上会先随机抽个数换到末位再分区）。接下来 j 从左往右扫，把比 ' + pivot + ' 小的统统赶到它左边去。',
-        do: draw(snap({nst:zoneStates({pivotIdx:hi}), labels:{[hi]:'pivot'}, pivot:pivot}))});
+      let i = lo, cur = lo, j = hi;
+      F.push({hl:[14,15], tag:'三指针就位', cls:'t-ink',
+        msg:'<code>i = cur = ' + lo + '，j = ' + hi + '</code>：三根指针把区间划成四块——<b>[lo, i) 小于区</b>（蓝）、<b>[i, cur) 等于区</b>（紫）、<b>[cur, j] 待定区</b>（还没看过，cur 正指着）、<b>(j, hi] 大于区</b>（绿）。此刻三个区都是空的。循环条件 <code>cur &lt;= j</code>：只要待定区还有格子，就继续看。',
+        do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), pivot:pivot, iv:i, cv:cur, jv:j}))});
 
-      let i = lo;
-      F.push({hl:[15,16], tag:'坑位就位', cls:'t-ink',
-        msg:'<code>i = ' + lo + '</code>：给"小于区"安一个<b>坑位指针</b>——它永远指着"下一个比 pivot 小的数该埋进去的位置"，此刻小于区还是空的。记住整个 partition 的不变式：<b>i 左边（[' + lo + ', i)）永远全是 &lt; pivot 的数</b>，i 到 hi 之间是还没看过的待定区。j 马上从 ' + lo + ' 开始扫。',
-        do: draw(snap({nst:zoneStates({pivotIdx:hi, iIdx:i}), mk:mk({iIdx:i, jMax:hi}), labels:{[hi]:'pivot'},
-                       pivot:pivot, iv:i}))});
-
-      for(let j = lo; j < hi; j++){
-        const small = a[j] < pivot;
-        F.push({hl:[17], ok: small ? 17 : undefined, no: small ? undefined : 17,
-          tag:'j=' + j + ' 比一比', cls: small ? 't-green' : 't-red',
-          msg: small
-            ? '<code>a[' + j + '] = ' + a[j] + '</code> &lt; pivot(' + pivot + ') → 它属于小于区，得搬进左边。看画面：蓝框（小于区）此刻已有 ' + (i - lo) + ' 格、全是 &lt; ' + pivot + ' 的数——等会把它也收编进去，"i 左边全小"的不变式依旧成立。'
-            : '<code>a[' + j + '] = ' + a[j] + '</code> ≥ pivot(' + pivot + ') → 挤不进小于区，<b>原地不动</b>。为什么不能动它？小于区只收 &lt; pivot 的数，把它换进去会毁掉不变式；它就留在原地，将来自然落在 pivot 右边那半。j 继续 +1。',
-          do: draw(snap({nst:zoneStates({pivotIdx:hi, iIdx:i, jIdx:j}),
-                         mk:mk({iIdx:i, jIdx:j, jMax:hi}), labels:{[hi]:'pivot'},
-                         pivot:pivot, iv:i, jv:j}))});
-        if(small){
-          const ai = a[i], aj = a[j];
-          const t = a[i]; a[i] = a[j]; a[j] = t;
-          F.push({hl:[18,19], tag:'交换', cls:'t-orange',
-            msg: i === j
-              ? 'a[' + i + '] 和 a[' + j + '] 是<b>同一格</b>：小于区正好顶到 j 脚下，' + aj + ' 自己跟自己换等于没换，但 <code>i += 1</code> 照样执行——小于区扩到 ' + (i + 1 - lo) + ' 格（[' + lo + '..' + i + ']，全是 &lt; ' + pivot + ' 的数），坑位右移到 <b>' + (i + 1) + '</b>。'
-              : '<code>a[' + i + '] ↔ a[' + j + ']</code>：' + aj + ' 埋进坑位 i（小于区末尾），原坑主 ' + ai + ' 被甩到 j 的位置——它 ≥ pivot，正好留在右半边。小于区扩到 ' + (i + 1 - lo) + ' 格（[' + lo + '..' + i + ']），<b>"i 左边全 &lt; pivot"的不变式又守住了</b>。',
-            do: draw(snap({nst:zoneStates({pivotIdx:hi, iIdx:i + 1}),
-                           mk:mk({iIdx:i + 1, jIdx:j, jMax:hi}), labels:{[hi]:'pivot'},
-                           pivot:pivot, iv:i + 1, jv:j, hlv:['i']}))});
-          i++;
+      while(cur <= j){
+        const x = a[cur];
+        F.push({hl:[15,16], ok: x < pivot ? 16 : undefined, no: x < pivot ? undefined : 16,
+          tag:'cur=' + cur + ' 比一比', cls: x < pivot ? 't-green' : 't-red',
+          msg:'<code>cur = ' + cur + ' ≤ j = ' + j + '</code>，待定区还剩 ' + (j - cur + 1) + ' 格。看 <code>a[cur] = ' + x + '</code>：' + (x < pivot
+            ? '<b>' + x + ' &lt; pivot(' + pivot + ')</b> → 它属于小于区，得搬到左边去。此刻小于区 [' + lo + ', ' + i + ') 有 ' + (i - lo) + ' 格，等于区 [' + i + ', ' + cur + ') 有 ' + (cur - i) + ' 格。'
+            : '<b>' + x + ' &lt; pivot(' + pivot + ')</b> 不成立 → 它不是小于区的料，交给下一行 <code>elif a[cur] &gt; pivot</code> 继续判断。'),
+          do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), pivot:pivot, iv:i, cv:cur, jv:j, hlv:['cur']}))});
+        if(x < pivot){
+          const ai = a[i];
+          a[i] = a[cur]; a[cur] = ai;
+          i++; cur++;
+          F.push({hl:[17,18], tag:'换进小于区', cls:'t-orange',
+            msg: (i === cur)
+              ? 'i 和 cur 是<b>同一格</b>：' + x + ' 自己跟自己换等于没换，但 <code>i += 1、cur += 1</code> 照样执行——小于区扩到 ' + (i - lo) + ' 格，等于区还是空的，cur 右移到 <b>' + cur + '</b>。'
+              : '<code>a[' + (i - 1) + '] ↔ a[' + (cur - 1) + ']</code>：' + x + ' 换进小于区末尾（i 指的坑位），原来占着坑位的 ' + ai + ' 被换到 cur 的位置——它来自等于区，值正好等于基准，所以等于区 [' + (i - 1) + ', ' + (cur - 1) + ') 整体右移一格，一个不多一个不少。<code>i += 1、cur += 1</code>：小于区扩到 ' + (i - lo) + ' 格。',
+            do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), pivot:pivot, iv:i, cv:cur, jv:j, hlv:['i', 'cur']}))});
+        } else if(x > pivot){
+          const aj = a[j];
+          a[cur] = a[j]; a[j] = x;
+          j--;
+          F.push({hl:[19,20,21], ok:19, tag:'换进大于区', cls:'t-orange',
+            msg: (cur === j + 1)
+              ? '<code>' + x + ' &gt; pivot(' + pivot + ')</code> 成立 → 它属于大于区。cur 和 j 是<b>同一格</b>：自己跟自己换等于没换，<code>j -= 1</code> 后 j = ' + j + '，待定区清空。'
+              : '<code>' + x + ' &gt; pivot(' + pivot + ')</code> 成立 → 它属于大于区，<code>a[' + cur + '] ↔ a[' + (j + 1) + ']</code>：' + x + ' 换到右端，<code>j -= 1 = ' + j + '</code>，大于区 (' + j + ', ' + hi + '] 扩到 ' + (hi - j) + ' 格。关键细节：从右边换过来的 ' + aj + ' <b>还没检查过</b>，所以 cur 原地不动——下一轮重新看它。',
+            do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), pivot:pivot, iv:i, cv:cur, jv:j, hlv:['j']}))});
+        } else {
+          cur++;
+          F.push({hl:[19,22,23], no:19, tag:'等于基准，跳过', cls:'t-violet',
+            msg:'<code>' + x + ' &gt; pivot</code> 也不成立：既不小于也不大于，说明 <b>' + x + ' == pivot(' + pivot + ')</b> → 走 else，<code>cur += 1</code> 直接跳过，格子原地不动，自动被划进等于区 [i, cur)：现在等于区有 ' + (cur - i) + ' 格。这正是三路切分防退化的地方——和基准相等的数一趟全部定位，不会被反复搬来搬去。',
+            do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), pivot:pivot, iv:i, cv:cur, jv:j, hlv:['cur']}))});
         }
       }
 
-      const pi = a[i], ph = a[hi];
-      const t2 = a[i]; a[i] = a[hi]; a[hi] = t2;
-      pLast = i;
-      F.push({hl:[20], tag:'pivot 归位', cls:'t-orange',
-        msg:'j 扫完整个区间：[' + lo + '..' + (i - 1) + ']（蓝）全 &lt; ' + pivot + '，[' + i + '..' + (hi - 1) + '] 全 ≥ ' + pivot + (i === hi ? '（这趟没有比 pivot 大的，右段为空）' : '') + '，坑位 i 正好是两段的分界线。<code>a[' + i + '] ↔ a[' + hi + ']</code>：pivot(' + pivot + ') 与 ' + pi + ' 换座，<b>归位到 p = ' + i + '</b>。从此这里定死一条不变式：<b>p 左边的数全部 &lt; nums[p]，p 右边的全部 ≥ nums[p]</b>——' + pivot + ' 已经站在它升序排好后的最终位置上，这一格再也不用动。',
-        do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p 归位'}],
-                       pivot:pivot, iv:i, pv:i, hlv:['p']}))});
+      const p = i, q = j;
+      F.push({hl:[24], tag:'切分完成', cls:'t-green',
+        msg:'<code>cur = ' + cur + ' &gt; j = ' + j + '</code>，待定区空了，三段成型：<b>[' + lo + ', ' + p + ') 全 &lt; ' + pivot + '</b>（蓝）、<b>[' + p + ', ' + q + '] 全 == ' + pivot + '</b>（紫）、<b>(' + q + ', ' + hi + '] 全 &gt; ' + pivot + '</b>（绿）。<code>return i, j</code> 把等于段的两端 <b>p = ' + p + '、q = ' + q + '</b> 交回主循环——等于段的每个数都已经站在升序后的最终位置上。',
+        do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), mk:mk({i:i, cur:cur, j:j}), labels:pqLabels(p, q),
+                       pivot:pivot, iv:i, cv:cur, jv:j, pv:p, qv:q, hlv:['p', 'q']}))});
 
-      F.push({hl:[21], tag:'返回 p', cls:'t-ink',
-        msg:'<code>return i = ' + i + '</code>。这一趟只保送了一个数到位，但附赠了重磅情报：<b>' + i + ' 左边全 &lt; 它、右边全 ≥ 它</b>——所以无论目标下标在这条分界线的哪一侧，另一侧整段都可以安全扔掉，搜索区间立刻砍掉一大块。partition 的全部意义就在这一格。',
-        do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p'}],
-                       pivot:pivot, pv:i, hlv:['p']}))});
-
-      if(pLast === k){
-        F.push({hl:[7], ok:7, tag:'命中目标', cls:'t-green',
-          msg:'<code>p == k</code>（' + pLast + ' == ' + k + ' ✓）：刚归位的数<b>正好落在目标下标</b>上——p 左边恰好有 k = ' + k + ' 个比它小的数，它就是第 ' + kOrig + ' 大！不用再验证两边：p 的"左小右大"不变式就是证明，这是 partition 白送的证据。',
-          do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p'}],
-                         pivot:pivot, pv:i, hlv:['p']}))});
-        F.push({hl:[8], tag:'返回答案', cls:'t-dark',
-          msg:'<code>return nums[' + k + '] = <b>' + a[k] + '</b></code> 🎉 验收：比 ' + a[k] + ' 大的正好 ' + (kOrig - 1) +
-              ' 个，它稳坐第 ' + kOrig + ' 大。复杂度复盘：每趟 partition 花 O(区间长度)，期望每次砍半，n + n/2 + n/4 + … ≈ 2n → 平均 O(n)，比全排序的 O(n log n) 划算。',
-          do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p'}],
-                         pivot:pivot, pv:i, res:a[k]}))});
-        return F;
-      } else if(pLast < k){
-        lo = pLast + 1;
-        F.push({hl:[7,9,10], no:7, tag:'p 偏小', cls:'t-red',
-          msg:'<code>p = ' + pLast + ' &lt; k = ' + k + '</code>：目标下标在归位点<b>右边</b>。为什么敢把左段整个扔掉？p 的不变式保证「p 左边所有数 &lt; nums[p] ≤ p 右边所有数」，所以升序后的 k 号位绝不可能落在左段。<code>lo = p + 1 = ' + lo + '</code>，新搜索区间 [' + lo + ', ' + hi + ']——快排两段都要递归，这里只走一段，这就是快速选择省时间的地方。',
-          do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p'}],
-                         pivot:pivot, pv:i, hlv:['lo']}))});
+      if(k < p){
+        hi = p - 1;
+        F.push({hl:[9], ok:9, tag:'k 在左段', cls:'t-blue',
+          msg:'<code>k = ' + k + ' &lt; p = ' + p + '</code>：目标下标落在<b>左段</b>。等于段里每个数都 == ' + pivot + '，升序后就站在 [' + p + ', ' + q + ']；目标 ' + k + ' 在它们左边，答案一定比 ' + pivot + ' 小——只可能藏在 [' + lo + ', ' + (p - 1) + '] 里。<code>hi = p − 1 = ' + hi + '</code>：从 p 开始往右的格子全部变灰（归属已定，不再参与），搜索区间只剩 ' + (hi - lo + 1) + ' 格。',
+          do: draw(snap({nst:zoneStates(null), pivot:pivot, pv:p, qv:q, hlv:['hi']}))});
+      } else if(k > q){
+        lo = q + 1;
+        F.push({hl:[10], ok:10, tag:'k 在右段', cls:'t-blue',
+          msg:'<code>k = ' + k + ' &gt; q = ' + q + '</code>：目标下标落在<b>右段</b>。q 左边（含等于段）所有的数都 ≤ ' + pivot + '，升序后全排在下标 ' + q + ' 及其左边；目标 ' + k + ' 更靠右，答案一定比 ' + pivot + ' 大——只可能在 [' + lo + ', ' + hi + '] 里。<code>lo = q + 1 = ' + lo + '</code>：q 及其左边的格子全变灰，搜索区间只剩 ' + (hi - lo + 1) + ' 格。',
+          do: draw(snap({nst:zoneStates(null), pivot:pivot, pv:p, qv:q, hlv:['lo']}))});
       } else {
-        hi = pLast - 1;
-        F.push({hl:[7,11,12], no:7, tag:'p 偏大', cls:'t-red',
-          msg:'<code>p = ' + pLast + ' &gt; k = ' + k + '</code>：目标下标在归位点<b>左边</b>。同一套不变式反着用：p 右边所有数 ≥ nums[p]，全都比左段的数大，k 号位只可能藏在左段 [' + lo + ', ' + (pLast - 1) + '] 里。<code>hi = p − 1 = ' + hi + '</code>，右段整个扔掉，区间又砍掉一大半。',
-          do: draw(snap({nst:zoneStates({iIdx:i, pIdx:i}), mk:[{name:'p', idx:i, cls:'mv', text:'▲ p'}],
-                         pivot:pivot, pv:i, hlv:['hi']}))});
+        F.push({hl:[11], ok:11, tag:'命中等于段', cls:'t-green',
+          msg:'<code>p = ' + p + ' ≤ k = ' + k + ' ≤ q = ' + q + '</code>：目标下标正好落在<b>等于段</b>里。等于段的每个数都是 ' + pivot + '——不用再切了，排好序后站在 ' + k + ' 号位的就是它。',
+          do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), labels:pqLabels(p, q),
+                         pivot:pivot, iv:i, cv:cur, jv:j, pv:p, qv:q, hlv:['p', 'q']}))});
+        F.push({hl:[11], tag:'返回答案', cls:'t-dark',
+          msg:'<code>return nums[' + k + '] = <b>' + a[k] + '</b></code> 🎉 验收：比 ' + a[k] + ' 大的正好 ' + (kOrig - 1) + ' 个，它稳坐第 ' + kOrig + ' 大。复杂度复盘：每趟切分花 O(区间长度)，随机基准下期望每趟砍掉一大半，n + n/2 + n/4 + … ≈ 2n → 期望 O(n)，比全排序的 O(n log n) 划算；三路切分保证哪怕全是重复值也不退化。',
+          do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), labels:pqLabels(p, q),
+                         pivot:pivot, iv:i, cv:cur, jv:j, pv:p, qv:q, res:a[k]}))});
+        return F;
       }
     }
   },
@@ -310,7 +310,7 @@ LC.register({
       {q:'为什么用小顶堆，不用大顶堆？',
        a:'要维护的是"当前最大的 k 个"，而需要随时<b>淘汰的是其中最小的那个</b>（门槛）。小顶堆的堆顶恰好把门槛暴露在 O(1) 位置：新元素跟它比一次就知道有没有资格。大顶堆的堆顶是最大值，根本没法判断"谁该出局"。对称地，求"第 k 小"就该用大顶堆装"最小的 k 个"。'},
       {q:'和解法一快速选择怎么取舍？',
-       a:'快速选择平均 O(n) 更快、原地不动 Extra 空间，但要<b>修改原数组</b>，最坏还会退化到 O(n²)；堆法稳定 O(n log k)、完全不碰原数组、内存只有 O(k)——k ≪ n 或数据是流式/大到内存装不下时，堆是唯一可行解。工程里"海量数据 Top-K"用的正是这一套。'},
+       a:'快速选择期望 O(n) 更快、不占额外空间，但要<b>修改原数组</b>，而且要带随机基准和三路切分才稳；堆法稳定 O(n log k)、完全不碰原数组、内存只有 O(k)——k ≪ n 或数据是流式/大到内存装不下时，堆是唯一可行解。工程里"海量数据 Top-K"用的正是这一套。'},
       {q:'为什么结束时 heap[0] 一定是第 k 大？',
        a:'归纳不变式：任意时刻堆里正好是"已扫元素中最大的 k 个"。新元素 x 要么不够格（连当前 k 个里最小的都赢不了，扔掉不影响），要么赢过堆顶——踢掉最小、换进更大的 x，集合仍然恰好是 top-k。扫完全数组，堆里就是全数组最大的 k 个，堆顶是其中最小 → 全局第 k 大。'},
       {q:'heapreplace 和"先 pop 再 push"差在哪？',
@@ -483,7 +483,7 @@ class Solution:
         do: draw(snap())});
 
       F.push({hl:[11], tag:'返回堆顶', cls:'t-dark',
-        msg:'🎉 <code>return heap[0] = ' + heap[0] + '</code>：堆里恰是全数组最大的 ' + kOrig + ' 个，堆顶是其中最小——即第 ' + kOrig + ' 大。复杂度复盘：每个元素至多一进一出堆，各 O(log k) → 时间 <b>O(n log k)</b>、空间只有 <b>O(k)</b>；不修改原数组。和解法一快速选择（平均 O(n) 但要动数组、最坏 O(n²)）互有胜负：k 小、数据流、或要求不碰原数组时，这个堆就是标准答案。',
+        msg:'🎉 <code>return heap[0] = ' + heap[0] + '</code>：堆里恰是全数组最大的 ' + kOrig + ' 个，堆顶是其中最小——即第 ' + kOrig + ' 大。复杂度复盘：每个元素至多一进一出堆，各 O(log k) → 时间 <b>O(n log k)</b>、空间只有 <b>O(k)</b>；不修改原数组。和解法一快速选择（期望 O(n) 但要动数组）互有胜负：k 小、数据流、或要求不碰原数组时，这个堆就是标准答案。',
         do: draw(snap({res:heap[0]}))});
 
       return F;

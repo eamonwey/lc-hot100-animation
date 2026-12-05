@@ -60,7 +60,7 @@ window.LC_PROBLEMS = [
   {order:38, num:101, slug:'symmetric-tree', title:'对称二叉树', diff:'简单', cat:'二叉树', approach:'双指针递归：镜像位置互比', input:{root:[1,2,2,3,4,4,3]}},
   {order:39, num:543, slug:'diameter-of-binary-tree', title:'二叉树的直径', diff:'简单', cat:'二叉树', approach:'递归深度，顺便更新左+右', input:{root:[1,2,3,4,5]}},
   {order:40, num:102, slug:'binary-tree-level-order-traversal', title:'二叉树的层序遍历', diff:'中等', cat:'二叉树', approach:'队列 BFS，按层出队', input:{root:[3,9,20,null,null,15,7]}},
-  {order:41, num:108, slug:'convert-sorted-array-to-bst', title:'将有序数组转换为二叉搜索树', diff:'简单', cat:'二叉树', approach:'取中点做根，左右递归', input:{nums:[-10,-3,0,5,9]}},
+  {order:41, num:108, slug:'convert-sorted-array-to-binary-search-tree', title:'将有序数组转换为二叉搜索树', diff:'简单', cat:'二叉树', approach:'取中点做根，左右递归', input:{nums:[-10,-3,0,5,9]}},
   {order:42, num:98,  slug:'validate-binary-search-tree', title:'验证二叉搜索树', diff:'中等', cat:'二叉树', approach:'递归携带上下界', input:{root:[5,1,4,null,null,3,6]}},
   {order:43, num:230, slug:'kth-smallest-element-in-a-bst', title:'二叉搜索树中第 K 小的元素', diff:'中等', cat:'二叉树', approach:'中序遍历数到第 k 个', input:{root:[5,3,6,2,4,null,null,1], k:3}},
   {order:44, num:199, slug:'binary-tree-right-side-view', title:'二叉树的右视图', diff:'中等', cat:'二叉树', approach:'层序取每层最后一个', input:{root:[1,2,3,null,5,null,4]}},

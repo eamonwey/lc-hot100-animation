@@ -59,7 +59,7 @@ LC.register({
 | idea | ✓ | 一句话核心思想（放"记住这一句"金框里） |
 | qa | 建议 | 2~4 个 `details` 自问自答 `{q, a}`：最容易懵的点、不变式、复杂度为什么 |
 | complexity | ✓ | 如 `时间 O(n)　·　空间 O(1)` |
-| form | ✓ | 测试用例表单 `[{key,label,type,def}]`；type ∈ `arr`(数字数组)/`num`/`str`/`strlist`(字符串数组)/`grid`(二维，textarea 逐行)/`list`/`tree`(层序，可含 null)/`randlist`(JSON)/`json` |
+| form | ✓ | 测试用例表单 `[{key,label,type,def}]`；type ∈ `arr`(数字数组)/`num`/`str`/`strlist`(字符串数组)/`grid`(二维，textarea 逐行；字符矩阵题加 `str:true`，每格按字符串读入，如 LC200 的 `'1'`/`'0'`)/`list`/`tree`(层序，可含 null)/`randlist`(JSON)/`json` |
 | presets | 建议 | ≥2 个预设按钮 `[{label:'1→2→3→4→5', values:{head:[1,2,3,4,5]}}]`，第一个为默认；要覆盖"常规/边界/易错" |
 | code | ✓ | Python 题解代码（class Solution 风格；155/208/295 类题直接给类实现） |
 | sol | ✓ | **JS 参考实现**：与 Python 完全同逻辑，输入 form 解析后的对象，返回与 `expected` 同构的结果。树/链表题用普通对象/数组模拟即可 |

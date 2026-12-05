@@ -45,7 +45,7 @@
 <div class="head">
   <h1>📖 LeetCode 热题 100 · 速查手册</h1>
   <p>101 张复习卡: 核心一句话 + 完整 Python 代码 + 复杂度。由 <a href="index.html">动画题解</a> 自动生成,
-     打印(Ctrl+P)可当纸质复习册。生成时间: 2026/10/25 18:20:18</p>
+     打印(Ctrl+P)可当纸质复习册。生成时间: 2026/12/5 11:09:29</p>
   <div><a class="toc" href="#cat-哈希">🗂哈希 · 3</a><a class="toc" href="#cat-双指针">👉双指针 · 4</a><a class="toc" href="#cat-滑动窗口">🪟滑动窗口 · 2</a><a class="toc" href="#cat-子串">🧵子串 · 3</a><a class="toc" href="#cat-普通数组">🔢普通数组 · 5</a><a class="toc" href="#cat-矩阵">⬜矩阵 · 4</a><a class="toc" href="#cat-链表">🔗链表 · 14</a><a class="toc" href="#cat-二叉树">🌳二叉树 · 15</a><a class="toc" href="#cat-图论">🗺图论 · 4</a><a class="toc" href="#cat-回溯">🧭回溯 · 8</a><a class="toc" href="#cat-二分查找">🔍二分查找 · 6</a><a class="toc" href="#cat-栈">🥞栈 · 5</a><a class="toc" href="#cat-堆">⛰堆 · 3</a><a class="toc" href="#cat-贪心算法">💰贪心算法 · 4</a><a class="toc" href="#cat-动态规划">📈动态规划 · 10</a><a class="toc" href="#cat-多维动态规划">🧮多维动态规划 · 5</a><a class="toc" href="#cat-技巧">🎩技巧 · 6</a></div>
 </div>
 <main>
@@ -753,7 +753,7 @@ class Solution:
             node.right = build(mid + 1, hi)   # 右半段全部比它大
             return node                  # 把根交回给上层挂接
         return build(0, len(nums) - 1)    # 返回树的根节点
-</pre><p class="cx">时间 O(n)（每个元素建一个节点）　·　空间 O(log n)（递归栈，平衡树高）</p><p class="lnk"><a href="pages/p041.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/convert-sorted-array-to-bst/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P042 · LC98</span> 验证二叉搜索树 <span class="df d2">中等</span></h3><p class="ap">解法: 递归携带上下界</p><p class="idea">💡 递归携带上下界：左子树上界收紧成当前值、右子树下界抬高成当前值，一路收紧，谁出界谁暴露。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n)（每个元素建一个节点）　·　空间 O(log n)（递归栈，平衡树高）</p><p class="lnk"><a href="pages/p041.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P042 · LC98</span> 验证二叉搜索树 <span class="df d2">中等</span></h3><p class="ap">解法: 递归携带上下界</p><p class="idea">💡 递归携带上下界：左子树上界收紧成当前值、右子树下界抬高成当前值，一路收紧，谁出界谁暴露。</p><pre class="code">class Solution:
     def isValidBST(self, root):
         def check(node, lo, hi):          # node 的值必须落在开区间 (lo, hi)
             if not node:                  # 空位天然合法
@@ -922,9 +922,9 @@ class Solution:
 </pre><p class="cx">时间 O(n)（每个节点访问一次）　·　空间 O(h)（递归栈，h 为树高）</p><p class="lnk"><a href="pages/p049.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/binary-tree-maximum-path-sum/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-图论">🗺 图论</h2><section class="card d2"><h3><span class="pn">P050 · LC200</span> 岛屿数量 <span class="df d2">中等</span></h3><p class="ap">解法: DFS 淹岛：遇 1 就沉没整座岛</p><p class="idea">💡 扫到 1 就 ans+1 并把整座岛 DFS 淹成 0：每个格子要么被数一次，要么被淹一次，绝不重复。</p><pre class="code">class Solution:
     def numIslands(self, grid):
         m, n = len(grid), len(grid[0])
-        def sink(i, j):                  # 把 (i,j) 连着的陆地全淹成 0
-            if 0 &lt;= i &lt; m and 0 &lt;= j &lt; n and grid[i][j] == 1:
-                grid[i][j] = 0           # 淹掉这一格
+        def sink(i, j):                  # 把 (i,j) 连着的陆地全淹成 '0'
+            if 0 &lt;= i &lt; m and 0 &lt;= j &lt; n and grid[i][j] == '1':
+                grid[i][j] = '0'           # 淹掉这一格
                 sink(i+1, j)             # 向四个方向继续淹
                 sink(i-1, j)
                 sink(i, j+1)
@@ -932,7 +932,7 @@ class Solution:
         ans = 0
         for i in range(m):               # 逐格扫描
             for j in range(n):
-                if grid[i][j] == 1:      # 踩到陆地 = 发现新岛
+                if grid[i][j] == '1':      # 踩到陆地 = 发现新岛
                     ans += 1             # 岛数 +1
                     sink(i, j)           # 整座岛淹掉, 防止重复计数
         return ans
@@ -950,13 +950,13 @@ class Solution:
             if ra != rb: parent[ra] = rb   # 根不同 → 老根认新根, 全族换旗
         for i in range(m):               # 扫描网格, 只盯陆地
             for j in range(n):
-                if grid[i][j] == 1:
-                    if i + 1 &lt; m and grid[i+1][j] == 1:   # 下方是陆地 → union
+                if grid[i][j] == '1':
+                    if i + 1 &lt; m and grid[i+1][j] == '1':   # 下方是陆地 → union
                         union(i * n + j, (i + 1) * n + j)
-                    if j + 1 &lt; n and grid[i][j+1] == 1:   # 右方是陆地 → union
+                    if j + 1 &lt; n and grid[i][j+1] == '1':   # 右方是陆地 → union
                         union(i * n + j, i * n + j + 1)
         return sum(1 for i in range(m) for j in range(n)
-                   if grid[i][j] == 1 and find(i * n + j) == i * n + j)
+                   if grid[i][j] == '1' and find(i * n + j) == i * n + j)
 </pre><p class="cx">时间 O(mn·α(mn))（α 是反阿克曼函数，均摊近乎 O(1)）　·　空间 O(mn)（parent 表）</p></div><p class="lnk"><a href="pages/p050.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/number-of-islands/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P051 · LC994</span> 腐烂的橘子 <span class="df d2">中等</span></h3><p class="ap">解法: 多源 BFS，按分钟扩散</p><p class="idea">💡 多源 BFS：所有烂橘子第 0 分钟一起入队，一层 = 一分钟；出循环后 fresh 还有剩就是 -1。</p><pre class="code">from collections import deque
 class Solution:
     def orangesRotting(self, grid):
@@ -1448,28 +1448,31 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
                 best = max(best, ht * (i - left - 1))  # 宽 × 高
             st.append(i)              # 自己进栈
         return best
-</pre><p class="cx">时间 O(n)（每根柱子至多进栈/出栈各一次）　·　空间 O(n)（栈）</p><p class="lnk"><a href="pages/p072.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/largest-rectangle-in-histogram/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-堆">⛰ 堆</h2><section class="card d2"><h3><span class="pn">P073 · LC215</span> 数组中的第K个最大元素 <span class="df d2">中等</span></h3><p class="ap">解法: 快速选择（partition 缩小范围）</p><p class="idea">💡 第 k 大 = 升序下标 n − k。每趟 partition 让 pivot 归位：p == k 直接收工；p < k 只进右段，p > k 只进左段——每趟平均砍一半，平均 O(n)。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n)（每根柱子至多进栈/出栈各一次）　·　空间 O(n)（栈）</p><p class="lnk"><a href="pages/p072.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/largest-rectangle-in-histogram/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-堆">⛰ 堆</h2><section class="card d2"><h3><span class="pn">P073 · LC215</span> 数组中的第K个最大元素 <span class="df d2">中等</span></h3><p class="ap">解法: 快速选择（partition 缩小范围）</p><p class="idea">💡 第 k 大 = 升序下标 n − k。每趟随机挑基准、三路切分成"小于｜等于｜大于"三段，k 落在哪段就只进哪段——相等的一整段一次定位，期望 O(n)。</p><pre class="code">import random                      # 随机选基准, 防止有序/全等数据退化成 O(n²)
+
+class Solution:
     def findKthLargest(self, nums, k):
         k = len(nums) - k             # 第 k 大 = 升序下标 n-k
         lo, hi = 0, len(nums) - 1
         while True:
-            p = self.partition(nums, lo, hi)   # 分一趟, pivot 归位到 p
-            if p == k:
-                return nums[p]        # 正好落在目标下标
-            elif p &lt; k:
-                lo = p + 1            # 答案在右段
-            else:
-                hi = p - 1            # 答案在左段
+            p, q = self.partition(nums, lo, hi)   # 三路切分后 基准值 占据 [p, q]
+            if k &lt; p: hi = p - 1      # 答案在左段(比基准小的那堆)
+            elif k &gt; q: lo = q + 1    # 答案在右段(比基准大的那堆)
+            else: return nums[k]      # 正好落在与基准相等的那一段
     def partition(self, a, lo, hi):
-        pivot = a[hi]                 # 拿末位当基准
-        i = lo                        # i: 下一个"小于 pivot"的坑位
-        for j in range(lo, hi):
-            if a[j] &lt; pivot:          # 比 pivot 小 -&gt; 换到左边
-                a[i], a[j] = a[j], a[i]
-                i += 1
-        a[i], a[hi] = a[hi], a[i]     # pivot 归位
-        return i
-</pre><p class="cx">平均时间 O(n)（每趟期望砍半）　·　最坏 O(n²)　·　空间 O(1)（原地 partition，只递归/循环一段）</p><div class="altblock"><p class="altlab">📘 解法二 · 官方 · 大小为 k 的小顶堆</p><p class="idea alt-idea">💡 只装 k 个元素的小顶堆：堆里始终是当前最大的 k 个，堆顶 = 第 k 大的门槛；扫完，堆顶就是答案。</p><pre class="code">import heapq                          # 官方解法本色: 直接用现成的小顶堆
+        pivot = a[random.randint(lo, hi)]         # 随机挑一个值当基准
+        i, cur, j = lo, lo, hi
+        while cur &lt;= j:              # 三路切分: 小于基准 | 等于基准 | 大于基准
+            if a[cur] &lt; pivot:
+                a[i], a[cur] = a[cur], a[i]       # 小的换到左边
+                i += 1; cur += 1
+            elif a[cur] &gt; pivot:
+                a[cur], a[j] = a[j], a[cur]       # 大的换到右边(换过来的还没看过, cur 不动)
+                j -= 1
+            else:
+                cur += 1            # 等于基准: 原地不动, 直接跳过
+        return i, j
+</pre><p class="cx">期望时间 O(n)（随机基准，每趟期望砍掉一大半；大量重复值也不退化）　·　空间 O(1)（原地切分）</p><div class="altblock"><p class="altlab">📘 解法二 · 官方 · 大小为 k 的小顶堆</p><p class="idea alt-idea">💡 只装 k 个元素的小顶堆：堆里始终是当前最大的 k 个，堆顶 = 第 k 大的门槛；扫完，堆顶就是答案。</p><pre class="code">import heapq                          # 官方解法本色: 直接用现成的小顶堆
 
 class Solution:
     def findKthLargest(self, nums, k):
