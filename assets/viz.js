@@ -20,6 +20,7 @@ function setState(el, st){
 class Viz{
   constructor(stage){
     this.stage = typeof stage === 'string' ? document.querySelector(stage) : stage;
+    if(this.stage.id === 'stage') this.stage.style.overflowX = 'auto';
     this.blocks = new Map();
     this._touched = null;
   }
@@ -187,7 +188,8 @@ class Viz{
     if(!b._uid) b._uid = this._uidSeq();
     const vals = values || [];
     const n = vals.length;
-    const cw = opt.cw || Math.max(42, Math.min(64, 14 + 9 * Math.max(...vals.map(v => String(v).length), 1)));
+    const chars = Math.max(...vals.map(v => String(v).length), 1);
+    const cw = opt.cw || Math.max(42, 12 + 11 * (chars + (opt.quotes ? 2 : 0)));
     const gap = 8;
     const keep = new Set();
     const slotY = 17, cellY = 17, slotTop = 17 + 46;
@@ -210,6 +212,7 @@ class Viz{
       cell.style.width = '100%';
       setState(cell, opt.states && opt.states[i]);
       const slot = el.querySelector('.slot');
+      slot.style.whiteSpace = 'nowrap';
       slot.innerHTML = (opt.labels && opt.labels[i] != null)
         ? '<span style="font-family:var(--mono);font-size:11px;color:#a8a496">' + esc(opt.labels[i]) + '</span>' : '';
     });
@@ -256,7 +259,7 @@ class Viz{
     const n = vals.length;
     const cw = opt.cw || 40, gap = 6;
     const chartH = opt.chartH || 150;
-    const hmax = opt.max || Math.max(...vals.map(v => Math.max(v, (opt.water && opt.water[vals.indexOf(v)]) || 0)), 1);
+    const hmax = opt.max || Math.max(...vals.map((v,i) => v + Math.max(0, opt.water?.[i] || 0)), 1);
     const keep = new Set();
     const topPad = 20, baseY = topPad + chartH;
 
@@ -265,7 +268,7 @@ class Viz{
       const h = Math.max(0, v) / hmax * chartH;
       const wh = opt.water ? Math.max(0, opt.water[i] || 0) / hmax * chartH : 0;
       const it = this._item(b, key, 'barcol',
-        '<div class="bval"></div><div class="bar"><div class="water" style="display:none"></div></div><div class="blab">' + i + '</div><div class="slot"></div>');
+        '<div class="bval"></div><div class="water" style="display:none"></div><div class="bar"></div><div class="blab">' + i + '</div><div class="slot"></div>');
       const el = it.el;
       el.style.left = (i * (cw + gap)) + 'px';
       el.style.top = '0px';
@@ -276,9 +279,15 @@ class Viz{
       el.querySelector('.bval').textContent = v;
       const bar = el.querySelector('.bar');
       bar.style.height = Math.max(3, h) + 'px';
-      const water = bar.querySelector('.water');
-      if(wh > 0){ water.style.display = ''; water.style.height = wh + 'px'; }
-      else water.style.display = 'none';
+      // 积水从真实柱顶向上画，零高格也能展示完整水深。
+      const water = el.querySelector('.water');
+      water.style.display = wh > 0 ? '' : 'none';
+      if(wh > 0){
+        water.style.cssText = 'position:absolute;left:0;width:100%;background:rgba(51,115,225,.4);border-top:2px solid var(--blue)';
+        water.style.top = (baseY - h - wh) + 'px';
+        water.style.height = wh + 'px';
+      }
+      el.querySelector('.bval').style.transform = 'translateY(-' + wh + 'px)';
       setState(bar, opt.states && opt.states[i]);
       const slot = el.querySelector('.slot');
       slot.innerHTML = (opt.labels && opt.labels[i] != null)
@@ -581,7 +590,8 @@ class Viz{
       const nd = posOf[k]; if(!nd) return;
       const key = 'tag:' + k; keep.add(key);
       const it = this._label(b, key, 'nodetag ' + (tags[k].cls || 'mi'), tags[k].text, tags[k].color);
-      it.el.style.left = (nd.x + NW / 2 - 24) + 'px';
+      const tagW = it.el.firstElementChild.offsetWidth || 48;
+      it.el.style.left = Math.max(0, Math.min(layout.w - tagW, nd.x + (NW - tagW) / 2)) + 'px';
       it.el.style.top = (nd.y + topPad - 24) + 'px';
     });
 
@@ -607,12 +617,19 @@ class Viz{
     const cw = opt.cw || 42, gap = opt.gap != null ? opt.gap : 4;
     const wrap = document.createElement('div');
     wrap.className = 'gridb';
+    wrap.style.width = 'max-content';
     const rows = m.length, cols = m[0] ? m[0].length : 0;
     if(!opt.hideIndex){
       const head = document.createElement('div');
       head.className = 'grow';
       head.innerHTML = '<div class="rlab"></div>';
-      for(let c = 0; c < cols; c++) head.innerHTML += '<div class="rlab">' + c + '</div>';
+      for(let c = 0; c < cols; c++){
+        const label = document.createElement('div');
+        label.className = 'rlab';
+        label.textContent = c;
+        label.style.width = (cw + gap) + 'px';
+        head.appendChild(label);
+      }
       wrap.appendChild(head);
     }
     for(let r = 0; r < rows; r++){
@@ -630,6 +647,7 @@ class Viz{
         const st = opt.states && opt.states[key];
         if(st) cell.classList.add('st-' + st);
         if(opt.wallVal != null && v === opt.wallVal && !st) cell.classList.add('wall');
+        cell.style.width = cw + 'px';
         cell.style.margin = (gap / 2) + 'px';
         row.appendChild(cell);
       }
@@ -843,9 +861,9 @@ Viz.parseTree = function(arr){
 /** 层序数组 → 树布局（配合 viz.tree 使用）。
  *  Viz.treeLayout([3,9,20,null,null,15,7])
  *  → {nodes:[{key,val,x,y,leaf}], edges:[[p,c]], w, h}  key = parseTree 的编号 */
-Viz.treeLayout = function(arr){
+Viz.treeLayout = function(arr, gapX = 24){
   const T = Viz.parseTree(arr);
-  const GAPX = 24, CELLW = 46, ROWH = 74, pad = 6;
+  const GAPX = gapX, CELLW = 46, ROWH = 74, pad = 6;
   const nodes = T.nodes, edges = [];
   if(T.root == null) return {nodes, edges, w: 120, h: 60};
   const left = {}, right = {};

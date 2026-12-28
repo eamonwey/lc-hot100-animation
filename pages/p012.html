@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 12, num: 76, title: '最小覆盖子串', diff: '困难', cat: '子串',
@@ -174,18 +174,21 @@ LC.register({
     };
     const vars = o => ({r:o.r, c:o.c, l:o.l, valid:o.valid + '/' + kinds, 最佳子串:o.best || '（还没有）'});
 
-    const draw = (o) => (v) => {
-      v.arr('s', S, {
-        label:'字符串 <code>s</code>　·　目标 <code>t = ' + LCesc(t) + '</code>',
-        quotes:true,
-        states: o.states || {},
-        markers: o.marks || []
-      });
-      v.arr('t', T, {label:'目标字符 <code>t</code>（要集齐的货）', quotes:true});
-      v.map('need', needEnt(), {label:'需求表 <code>need</code>（每种要几个）'});
-      v.map('win', winEnt(), {label:'窗口计数 <code>win</code>', hlK:o.hlK});
-      v.vars('vars', o.vars, {label:'变量'});
-      if(o.result !== undefined) v.result(o.result, {label:'最短覆盖子串'});
+    const draw = (o) => {
+      const win = winEnt();
+      return (v) => {
+        v.arr('s', S, {
+          label:'字符串 <code>s</code>　·　目标 <code>t = ' + LCesc(t) + '</code>',
+          quotes:true,
+          states: o.states || {},
+          markers: o.marks || []
+        });
+        v.arr('t', T, {label:'目标字符 <code>t</code>（要集齐的货）', quotes:true});
+        v.map('need', needEnt(), {label:'需求表 <code>need</code>（每种要几个）'});
+        v.map('win', win, {label:'窗口计数 <code>win</code>', hlK:o.hlK});
+        v.vars('vars', o.vars, {label:'变量'});
+        if(o.result !== undefined) v.result(o.result, {label:'最短覆盖子串'});
+      };
     };
 
     F.push({hl:[1,2,3,4,5], tag:'建需求表', cls:'t-grey',

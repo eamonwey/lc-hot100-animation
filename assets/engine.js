@@ -441,6 +441,8 @@ function boot(){
           if(ln < 1 || ln > codeLines.length) throw new Error('第 ' + (i + 1) + ' 步高亮了不存在的代码行 ' + ln);
         });
       });
+      // 预检结束时舞台停在末帧。先清空，避免首帧残留结果或从终点反向过渡。
+      viz.clear();
       k = 0;
       lastRenderOk = true;
     }catch(e){

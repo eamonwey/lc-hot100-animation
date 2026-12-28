@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 66, num: 153, title: '寻找旋转排序数组中的最小值', diff: '中等', cat: '二分查找',
@@ -144,7 +144,7 @@ LC.register({
     F.push({hl:[3], tag:'关键直觉', cls:'t-grey',
       msg: drop >= 0
         ? '断点在 <code>' + nums[drop] + ' → ' + nums[drop + 1] + '</code>（第 ' + (drop + 1) + ' → 第 ' + (drop + 2) + ' 格）：最小值 <b>' + nums[drop + 1] + '</b> 就站在断点右边。怎么用二分找到它？每轮拿 mid 和<b>右端 nums[r]</b> 比一次。'
-        : '数组没旋转（或转了整圈），本来就整体递增——最小值就是开头那个。别担心，下面的二分照样能把它逼出来：每一轮都会正确地扔掉一半" certainly不是最小值"的候选，最后剩下的就是它。',
+        : '数组没旋转（或转了整圈），本来就整体递增——最小值就是开头那个。别担心，下面的二分照样能把它逼出来：每一轮都会正确地扔掉一半"肯定不是最小值"的候选，最后剩下的就是它。',
       do: (function(){
         const s = {}, labels = {};
         for(let t = 0; t < n; t++) s[t] = 'in';
@@ -153,9 +153,9 @@ LC.register({
           for(let t = drop + 1; t < n; t++) s[t] = 'peek';
           labels[drop + 1] = '最小值在这';
         }
-        return (v) => draw({phase:'认题：最小值站在断点上', states:s, labels:labels,
+        return draw({phase:'认题：最小值站在断点上', states:s, labels:labels,
                             markers: mk(0, n - 1, null),
-                            vars:{l:l, r:r, mid:'—', 'nums[mid]':'—', 'nums[r]':'—'}})(v);
+                            vars:{l:l, r:r, mid:'—', 'nums[mid]':'—', 'nums[r]':'—'}});
       })()});
 
     while(l < r){

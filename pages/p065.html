@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 65, num: 33, title: '搜索旋转排序数组', diff: '中等', cat: '二分查找',
@@ -171,8 +171,8 @@ LC.register({
           labels[0] = '段1';
           labels[drop + 1] = '段2';
         }
-        return (v) => draw({phase:'认题：两段各自递增', states:s, labels:labels,
-                            markers: mk(0, n - 1, null), vars:{l:l, r:r, mid:'—', target:target}})(v);
+        return draw({phase:'认题：两段各自递增', states:s, labels:labels,
+                            markers: mk(0, n - 1, null), vars:{l:l, r:r, mid:'—', target:target}});
       })()});
 
     F.push({hl:[8,13,14,15,16,17,18], tag:'分支地图', cls:'t-grey',

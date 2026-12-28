@@ -11,6 +11,21 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
   const html = fs.readFileSync(path.join(ROOT,'pages',file),'utf8');
   vm.runInContext([...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].at(-1)[1],s);
   const cfg = s.LC._cfgs[0];
+  // 在页面自己的 VM 内记录入队时的画面，防止闭包偷偷读取后续步骤的状态。
+  const snapshots = new WeakMap();
+  function capture(frame){
+    const calls = [];
+    frame.do(new Proxy({}, {get: (_, method) => (...args) => { calls.push([method,...args]); }}));
+    return JSON.stringify(calls);
+  }
+  s.recordFrame = frame => snapshots.set(frame,capture(frame));
+  vm.runInContext(`{
+    const push = Array.prototype.push;
+    Array.prototype.push = function(...items){
+      for(const item of items) if(typeof item?.do === 'function') recordFrame(item);
+      return push.apply(this,items);
+    };
+  }`,s);
   const inputs = [{values:{}},...(cfg.presets || [])];
   const validate = input => s.LC.validateInput(cfg, input);
   if(cfg.order === 12){
@@ -51,6 +66,22 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
       else calls.set(method + ':' + args[0],copy(args.slice(1)));
     }});
     const frames = sc.steps(copy(input));
+    for(let i=frames.length-1;i>=0;i--){
+      const frame = frames[i], actual = capture(frame);
+      const where = file+' solution '+si+' step '+(i+1)+' '+frame.tag;
+      if(snapshots.has(frame)) assert.equal(actual,snapshots.get(frame),where+' changed after creation');
+      if(cfg.order === 32 && si === 0 && input.head.length){
+        const calls = JSON.parse(actual);
+        const row = id => calls.find(c => c[1] === id)?.[2];
+        const vars = row('V'), mixed = row('MIX'), copies = row('COPY');
+        const inserted = mixed.filter(n => n.key.startsWith('d')).length;
+        if(vars.已插入) assert.equal(inserted,parseInt(vars.已插入),where);
+        if(copies){
+          assert.equal(copies.length+inserted,input.head.length,where);
+          if(vars.已拆出 != null) assert.equal(copies.length,parseInt(vars.已拆出),where);
+        }
+      }
+    }
     if(cfg.order === 45){
       const tree=s.Viz.parseTree(input.root), model=new Map(tree.nodes.map(n=>[n.key,{...n}]));
       let prev=null;

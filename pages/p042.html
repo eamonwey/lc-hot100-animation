@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 42, num: 98, title: '验证二叉搜索树', diff: '中等', cat: '二叉树',
@@ -103,7 +103,9 @@ LC.register({
   steps(input){
     const F = [];
     const T = Viz.parseTree(input.root || []);
-    const t = Viz.treeLayout(input.root || []);
+    // 为同层相邻节点的区间标签留足空间，包括负数与越界提示。
+    const digits = Math.max(1, ...T.nodes.map(nd => String(nd.val).length));
+    const t = Viz.treeLayout(input.root || [], 54 + digits * 14);
     const byKey = {}; T.nodes.forEach(n => byKey[n.key] = n);
     const bounds = new Map();      // key -> [lo, hi] 进入该节点时的允许区间
     const badSet = new Set();      // 越界的节点

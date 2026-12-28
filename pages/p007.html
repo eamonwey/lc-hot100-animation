@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js?v=20261028-bars"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 7, num: 42, title: '接雨水', diff: '困难', cat: '双指针',
@@ -33,7 +33,7 @@ LC.register({
   legend: [
     {c:'orange', text:'l / r 哨兵所在格'},
     {c:'violet', text:'刚接水的格子'},
-    {c:'blue', text:'柱子里的蓝色浸染 = 该柱已结算的积水'}
+    {c:'blue', text:'柱顶的蓝色区域 = 该柱已结算的积水'}
   ],
 
   idea: '水位由两侧最高墙中较矮的一堵决定：lm < rm 时第 l 格水位必是 lm（右边罩得住），放心结算再移动矮的一侧——一趟扫完，空间 O(1)。',
@@ -42,7 +42,7 @@ LC.register({
     {q:'为什么 lm < rm 时，敢直接用 lm 当第 l 格的水位？',
      a:'第 l 格的真实水位 = min(左边最高, 右边最高)。左边最高正是 lm；而右边呢——<b>r 那侧保证还有一堵 ≥ rm 的墙</b>（rm 就是那边见过的最高），rm 又比 lm 大，右边罩得住。于是 min = lm，不必等右边细节全看清就能结算。'},
     {q:'两个哨兵相向而行，会不会漏算中间的格子？',
-     a:'不会。每次都结算"矮的一侧"的端点再移动它，每个格子恰好被 l 或 r 结算一次；最后相遇的那格必是全局最高的柱子之一，头顶存不住水，所以不算漏。'},
+     a:'不会。每次都结算"矮的一侧"的端点再移动它，除了最后相遇的那格，其余格子各被结算一次；最后相遇的那格必是全局最高的柱子之一，头顶存不住水，所以不算漏。'},
     {q:'和"预计算两侧最大值"的 DP 法比好在哪？',
      a:'按列算需要 leftMax / rightMax 两个辅助数组，空间 O(n)；双指针发现"矮侧水位已定"这个性质，边走边算，空间压到 O(1)，时间同样 O(n)。'},
     {q:'lm、rm 初始为 0，会不会算出负水？',
@@ -92,20 +92,20 @@ LC.register({
   expected: 6,
 
   quiz: [
-    {q:'双指针收缩时,为什么每次都移动「矮的那一侧」?',
-     options:['矮的板留着毫无用处,先扔掉图个吉利','高板留住才可能有更大容量:宽度已经在变小,水面又被矮板封顶,留着矮板只会更差','随便移哪边都行,只是移动矮的代码好写'],
+    {q:'高度为 [2,0,2] 时，中间一格上方应该画多深的水？',
+     options:['0 格，因为中间没有柱子','2 格，两侧最高墙都是 2，中间地面高度是 0','4 格，把左右墙高相加'],
      answer:1,
-     explain:'面积 = min(左板, 右板) × 宽。每次移动后宽度必然 −1;若保留矮板,水面仍被它封顶——宽度减、高度不增,新面积只会更小。扔掉矮板,才有机会换到更高的板。这就是"被移走的一侧,与对侧的所有组合都已经算过且必更小"的不变式。',
-     jumpTo:4},
+     explain:'水面由较低的那侧决定。中间格的积水深度是 min(2,2) − 0 = 2，蓝色区域从地面画到两侧柱顶。',
+     jumpTo:47},
     {q:'当 lm < rm(左侧最高墙更矮)时,该结算哪一格的积水?',
      options:['l 这一格:水位由 lm 决定,接水后 l 右移','r 这一格:水位由 rm 决定,接水后 r 左移','两格同时结算,取较小者'],
      answer:0,
      explain:'lm < rm 说明左墙是短板,而右墙 rm ≥ lm 兜底:格 l 的水位就是 lm,积水 = lm − height[l]。r 格先不结算——右边可能还有更高的板让水位更高。谁矮结算谁,结算完它让位。',
      jumpTo:5},
-    {q:'为什么这个 O(n) 双指针不会漏掉"最优的一对木板"?',
-     options:['因为每次移走的都是较矮一侧,而最优解对应的两侧永远不会被移走','因为已经用哈希表记住了每对组合的结果','因为数组先排过序'],
+    {q:'默认例里，为什么最后相遇的那一格没有画出积水？',
+     options:['相遇处是最高柱，水深为 0','两根指针相遇后，已经接住的水会被清空','最后一个位置总能接 1 格水'],
      answer:0,
-     explain:'不变式:设最优解是木板 a、b。当 a、b 都是当前区间两端时算法就会结算到它;在此之前,每次被移走的都是区间中较矮的一侧——它与"对面墙"的组合面积一定 ≤ 移走前的面积,所以被丢掉的组合全都不优于已记录的值。最优对从未被拆散。',
+     explain:'默认例的两个指针最后都在下标 7，柱高为 3。两侧没有更高的墙，水面无法超过柱顶，因此累计积水仍为 6。',
      jumpTo:46},
   ],
 
@@ -130,7 +130,7 @@ LC.register({
     /* ★ 快照原则：o 里的全部数据都在 push 那一刻算好，do(v) 只读 o */
     const draw = (o) => (v) => {
       v.bars('h', H, {
-        label:'柱状图 <code>height</code>　·　柱内蓝色浸染 = 该柱已结算的积水',
+        label:'柱状图 <code>height</code>　·　柱顶的蓝色区域 = 该柱已结算的积水',
         cw: cw, states: o.states || {}, markers: o.marks || [], water: o.water || []
       });
       v.arr('w', o.warr || [], {
@@ -150,7 +150,7 @@ LC.register({
 
     while(l < r){
       F.push({hl:[6], ok:6, tag:'while 检查', cls:'t-blue',
-        msg:'<code>l = ' + l + '，r = ' + r + '</code>，还没碰头 → 循环继续。每轮固定三步：刷新两侧最高墙 → 比出矮的一侧 → 结算那侧的端点格子并移动它。一格一轮，最后每格恰好被结算一次。',
+        msg:'<code>l = ' + l + '，r = ' + r + '</code>，还没碰头 → 循环继续。每轮固定三步：刷新两侧最高墙 → 比出矮的一侧 → 结算那侧的端点格子并移动它。每轮结算一格，最后相遇的那格不积水。',
         do: draw({states:{[l]:'active', [r]:'active'}, marks:marks(l, r),
                   water:water.slice(), warr:water.slice(), wstates:wst(null),
                   vars:{l:l, r:r, lm:lm, rm:rm, ans:ans}})});
@@ -178,7 +178,7 @@ LC.register({
         const w = lm - H[l], p = l;
         ans += w; water[p] = w; l++;
         F.push({hl:[10,11], tag:'左端接水', cls:'t-green',
-          msg:'结算第 ' + p + ' 格：墙高 ' + H[p] + '，水位 ' + lm + ' → 接住 <b>' + w + '</b> 格水（水位 − 墙高），<code>ans = ' + ans + '</code>。' + (w > 0 ? '画面：这根柱子里蓝色浸染的部分就是刚接的水，下方 water 行第 ' + p + ' 格同步亮出 ' + w + '。' : '墙和水位齐平，一滴也接不到——画面上它不染色，0 也是合法结算。') + '然后 <code>l</code> 右移到 ' + l + '：这格已按它能拿到的水位结清，不必再看。',
+          msg:'结算第 ' + p + ' 格：墙高 ' + H[p] + '，水位 ' + lm + ' → 接住 <b>' + w + '</b> 格水（水位 − 墙高），<code>ans = ' + ans + '</code>。' + (w > 0 ? '画面：这根柱子上方的蓝色区域就是刚接的水，下方 water 行第 ' + p + ' 格同步亮出 ' + w + '。' : '墙和水位齐平，一滴也接不到——柱顶没有蓝色积水，0 也是合法结算。') + '然后 <code>l</code> 右移到 ' + l + '：这格已按它能拿到的水位结清，不必再看。',
           do: draw({states:{[p]:'target'}, marks:marks(l, r),
                     water:water.slice(), warr:water.slice(), wstates:wst(p),
                     vars:{l:l, r:r, lm:lm, rm:rm, ans:ans}})});
@@ -186,7 +186,7 @@ LC.register({
         const w = rm - H[r], p = r;
         ans += w; water[p] = w; r--;
         F.push({hl:[12,13,14], tag:'右端接水', cls:'t-green',
-          msg:'结算第 ' + p + ' 格：墙高 ' + H[p] + '，水位 ' + rm + ' → 接住 <b>' + w + '</b> 格水（水位 − 墙高），<code>ans = ' + ans + '</code>。' + (w > 0 ? '画面：这根柱子里蓝色浸染的部分就是刚接的水，下方 water 行第 ' + p + ' 格同步亮出 ' + w + '。' : '墙和水位齐平，一滴也接不到——画面上它不染色，0 也是合法结算。') + '然后 <code>r</code> 左移到 ' + r + '：这格已按它能拿到的水位结清，不必再看。',
+          msg:'结算第 ' + p + ' 格：墙高 ' + H[p] + '，水位 ' + rm + ' → 接住 <b>' + w + '</b> 格水（水位 − 墙高），<code>ans = ' + ans + '</code>。' + (w > 0 ? '画面：这根柱子上方的蓝色区域就是刚接的水，下方 water 行第 ' + p + ' 格同步亮出 ' + w + '。' : '墙和水位齐平，一滴也接不到——柱顶没有蓝色积水，0 也是合法结算。') + '然后 <code>r</code> 左移到 ' + r + '：这格已按它能拿到的水位结清，不必再看。',
           do: draw({states:{[p]:'target'}, marks:marks(l, r),
                     water:water.slice(), warr:water.slice(), wstates:wst(p),
                     vars:{l:l, r:r, lm:lm, rm:rm, ans:ans}})});
@@ -198,7 +198,7 @@ LC.register({
     F.push({hl:[6], no:6, tag:'哨兵碰头', cls:'t-red',
       msg:n === 0
         ? '数组为空，没有柱子可结算。'
-        : '<code>l = ' + l + '，r = ' + r + '</code> → 两哨兵在第 ' + l + ' 格碰头，循环结束。碰头这格是全场唯一没被结算的：它必是全局最高的柱子之一，两边都压不过它，水位就是自己的墙高，一滴水也存不住。至此 l 结算了左半、r 结算了右半，每格恰好一次，没有漏网之雨。',
+        : '<code>l = ' + l + '，r = ' + r + '</code> → 两哨兵在第 ' + l + ' 格碰头，循环结束。碰头这格是全场唯一没被结算的：它必是全局最高的柱子之一，两边都压不过它，水位就是自己的墙高，一滴水也存不住。至此 l 结算了左半、r 结算了右半，其余格子各结算一次，没有漏网之雨。',
       do: draw({states:{[Math.max(0, l)]:'pivot'}, marks:marks(Math.max(0, l), Math.max(0, r)),
                 water:water.slice(), warr:water.slice(), wstates:wst(null),
                 vars:{l:l, r:r, lm:lm, rm:rm, ans:ans}})});
@@ -206,8 +206,8 @@ LC.register({
     F.push({hl:[15], tag:'返回', cls:'t-dark',
       msg:'<code>return ans</code> 🎉 一共接住 <b>' + ans + '</b> 格水' +
           (filled.length
-            ? '：第 ' + filled.join('、') + ' 格分别积 ' + filled.map(i => water[i]).join('、') + ' 格，柱状图里蓝色浸染连起来就是答案的形状。'
-            : '（这组地形处处单调或齐平，一处凹槽都没有）。') +
+            ? '：第 ' + filled.join('、') + ' 格分别积 ' + filled.map(i => water[i]).join('、') + ' 格，柱状图里蓝色区域连起来就是答案的形状。'
+            : '（每一格至少有一侧缺少更高的墙，无法积水）。') +
           '复盘：l、r 合计各走一趟 → 时间 O(n)；全程只添了 lm/rm/ans 几个变量 → 空间 O(1)。口诀收尾：<b>水往矮处流，移动矮的一侧</b>。',
       do: draw({states:{}, marks:marks(Math.max(0, l), Math.max(0, r)),
                 water:water.slice(), warr:water.slice(), wstates:wst(null),

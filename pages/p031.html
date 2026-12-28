@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 31, num: 25, title: 'K 个一组翻转链表', diff: '困难', cat: '链表',
@@ -143,7 +143,7 @@ LC.register({
     const ptr = (key, text, cls) => ({key:key, text:text, cls:cls});
     const draw = (o) => (v) => {
       v.list('L', nodes, {label:'链表　·　<code>k = ' + k + '</code>，每 ' + k + ' 个一组翻转',
-        dummy:true, states:o.states || {}, pointers:o.ptrs || [],
+        dummy:true, states:o.states || {}, pointers:(o.ptrs || []).filter(p => p.key !== '__x'),
         edges:o.edges, headTag:o.headTag || {key:'a0', text:'head', cls:'mq'}});
       v.vars('V', o.vars, {label:'变量'});
       if(o.result) v.result(o.result, {label:'返回结果'});

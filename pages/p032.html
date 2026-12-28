@@ -10,8 +10,8 @@
 <div class="wrap" id="app"></div>
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
-<script src="../assets/viz.js"></script>
-<script src="../assets/engine.js"></script>
+<script src="../assets/viz.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-frames"></script>
 <script>
 LC.register({
   order: 32, num: 138, title: '随机链表的复制', diff: '中等', cat: '链表',
@@ -175,22 +175,28 @@ LC.register({
       return a;
     };
     const ptr = (key, text, cls) => ({key:key, text:text, cls:cls});
-    const drawMix = (o) => (v) => {
-      v.list('MIX', mixNodes(), {label:'链表　·　带撇 <code>7′</code> 是复制品，random 用下标写在变量面板',
-        states:o.states || {}, pointers:o.ptrs || [],
-        headTag:{key:'o0', text:'head', cls:'mq'}});
-      v.vars('V', o.vars, {label:'变量'});
-      if(o.result) v.result(o.result, {label:'返回结果'});
+    const drawMix = (o) => {
+      const mixed = mixNodes();
+      return (v) => {
+        v.list('MIX', mixed, {label:'链表　·　带撇 <code>7′</code> 是复制品，random 用下标写在变量面板',
+          states:o.states || {}, pointers:o.ptrs || [],
+          headTag:{key:'o0', text:'head', cls:'mq'}});
+        v.vars('V', o.vars, {label:'变量'});
+        if(o.result) v.result(o.result, {label:'返回结果'});
+      };
     };
-    const drawSplit = (o) => (v) => {
-      v.list('MIX', mixNodes(), {label:'原链（复制品正被一个个拆走）',
-        states:o.states || {}, pointers:o.ptrs || [],
-        headTag:{key:'o0', text:'head', cls:'mq'}});
-      v.list('COPY', copyNodes(), {label:'新链 <code>dummy.next</code>（深拷贝，节点全是新建的）',
-        dummy:true, states:o.cStates || {}, pointers:o.cPtrs || [],
-        headTag:{key:'__dummy', text:'dummy', cls:'mq'}});
-      v.vars('V', o.vars, {label:'变量'});
-      if(o.result) v.result(o.result, {label:'返回结果'});
+    const drawSplit = (o) => {
+      const mixed = mixNodes(), copies = copyNodes();
+      return (v) => {
+        v.list('MIX', mixed, {label:'原链（复制品正被一个个拆走）',
+          states:o.states || {}, pointers:o.ptrs || [],
+          headTag:{key:'o0', text:'head', cls:'mq'}});
+        v.list('COPY', copies, {label:'新链 <code>dummy.next</code>（深拷贝，节点全是新建的）',
+          dummy:true, states:o.cStates || {}, pointers:o.cPtrs || [],
+          headTag:{key:'__dummy', text:'dummy', cls:'mq'}});
+        v.vars('V', o.vars, {label:'变量'});
+        if(o.result) v.result(o.result, {label:'返回结果'});
+      };
     };
 
     F.push({hl:[1,2,3,4], no:3, tag:'初始化', cls:'t-grey',
@@ -220,7 +226,7 @@ LC.register({
                   : 'null——<b>穿插完毕</b>！原链变成了 原节点、复制品 交错的一条长链，每个主人的 next 都指向自己的复制品。'),
         do: drawMix({states: Object.assign({['d' + i]:'in'}, ncur ? {['o' + (i + 1)]:'active'} : {}),
                      ptrs: ncur ? [ptr('o' + (i + 1), '▼ cur', 'mi')] : [],
-                     vars:{cur: ncur ? '节点 ' + vals[i + 1] + '（下标 ' + (i + 1) + '）' : 'null', '已插入':n + ' 个复制品'}})});
+                     vars:{cur: ncur ? '节点 ' + vals[i + 1] + '（下标 ' + (i + 1) + '）' : 'null', '已插入':(i + 1) + ' 个复制品'}})});
     }
 
     /* ---------- ② 补 random ---------- */
@@ -233,7 +239,7 @@ LC.register({
     for(let i = 0; i < n; i++){
       const r = rands[i];
       const has = r != null;
-      F.push({hl:[11,12], ok: has ? 13 : undefined, no: has ? undefined : 13,
+      F.push({hl:[11,12], ok: has ? 12 : undefined, no: has ? undefined : 12,
         tag:'看 random', cls: has ? 't-green' : 't-red',
         msg:'cur = 节点 <b>' + LCesc(vals[i]) + '</b>（下标 ' + i + '）：它的 random ' + (has
           ? '指向<b>下标 ' + r + '（节点 ' + LCesc(vals[r]) + '）</b>，不是 null → 深拷贝要求这根线也照样画：复制品 ' + LCesc(vals[i]) + '′ 的 random 该指向节点 ' + LCesc(vals[r]) + ' 的复制品 ' + LCesc(vals[r]) + '′，先把目标认准（画面上目标节点标紫）。'
@@ -277,7 +283,7 @@ LC.register({
 
     for(let i = 0; i < n; i++){
       extracted[i] = true;
-      F.push({hl:[17,18,19], tag:'摘下复制品', cls:'t-orange',
+      F.push({hl:[17,18,19,20], tag:'摘下复制品', cls:'t-orange',
         msg:'每轮两刀，顺序不能反：先 <code>tail.next = cur.next</code> 把复制品 <b>' + LCesc(vals[i]) + '′</b> 摘下来接到新链尾部，tail 右移；' +
             '再 <code>cur.next = cur.next.next</code> 让主人 ' + LCesc(vals[i]) + ' 跨过 ' + LCesc(vals[i]) + '′，' +
             (i + 1 < n ? '直连节点 <b>' + LCesc(vals[i + 1]) + '</b>' : '指向 <b>null</b>') + '，<b>原链无缝闭合</b>。' +
@@ -287,7 +293,7 @@ LC.register({
                        vars:{cur:'节点 ' + vals[i] + '（下标 ' + i + '）', '已拆出':(i + 1) + ' 个'}})});
 
       const ncur = i + 1 < n;
-      F.push({hl:[20,21], tag:'cur 前进', cls:'t-ink',
+      F.push({hl:[21], tag:'cur 前进', cls:'t-ink',
         msg:'<code>cur = cur.next</code>：' + (ncur
           ? '拆完 ' + LCesc(vals[i]) + '′，cur 来到下一个原节点 <b>' + LCesc(vals[i + 1]) + '</b>，继续摘下一个复制品。注意这里只跳一位——主人改完 next 后已经直连下一个主人了。'
           : '主链走完，复制品也全部拆完：上面的原链恢复原样，下面的新链是一条独立的深拷贝，两条链两清！'),
