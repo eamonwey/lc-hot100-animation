@@ -65,7 +65,8 @@ LC.register({
   code: `class Solution:
     def maxProduct(self, nums):
         curMax = curMin = ans = nums[0]   # 以当前元素结尾的最大/最小积 & 全局答案
-        for x in nums[1:]:                # 逐个把 x 接到子数组末尾
+        for i in range(1, len(nums)):                # 逐个把 x 接到子数组末尾
+            x = nums[i]
             if x < 0:                     # 乘负数: 大变小, 小变大
                 curMax, curMin = curMin, curMax   # 先互换, 负负得正有救
             curMax = max(x, curMax * x)   # 另起炉灶 or 接着乘, 取大者
@@ -175,14 +176,14 @@ LC.register({
 
     for(let k = 1; k < n; k++){
       const x = nums[k];
-      F.push({hl:[4], tag:'拿起 x=' + x, cls:'t-orange',
+      F.push({hl:[4,5], tag:'拿起 x=' + x, cls:'t-orange',
         msg:'拿起 <b>x = ' + x + '</b>（第 ' + k + ' 格，橙框 + ▲x 名牌）。任何"以它结尾"的子数组只有两种身世：单独成段（<b>另起炉灶</b>，就是 x 自己），或者接在前面某段的末尾（<b>接着乘</b>）。先把局面摆出来：curMax = ' + curMax + '、curMin = ' + curMin + '、ans = ' + ans + '。',
         do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
                   dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(), mst:{}, nst2:{},
                   vars:{x:x, curMax:curMax, curMin:curMin, ans:ans}})});
 
       if(x < 0){
-        F.push({hl:[5], ok:5, tag:'负数来袭', cls:'t-red',
+        F.push({hl:[6], ok:6, tag:'负数来袭', cls:'t-red',
           msg:'<b>x = ' + x + ' 是负数！</b>负数一乘，符号全翻转：眼下最大的 curMax = ' + curMax + ' 接上它反而跌成很小的负数，眼下最小的 curMin = ' + curMin + ' 接上它却可能蹿成最大的正数——<b>大小地位整个对调</b>。所以先别急着更新，把两个变量<b>互换</b>一下，后面的 max/min 公式就能照常套用，不用为负数单写一套分支。',
           do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
                     dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(), mst:{}, nst2:{},
@@ -190,13 +191,13 @@ LC.register({
 
         const oldMax = curMax, oldMin = curMin;
         curMax = oldMin; curMin = oldMax;
-        F.push({hl:[6], tag:'互换', cls:'t-violet',
+        F.push({hl:[7], tag:'互换', cls:'t-violet',
           msg:'<b>互换！</b>curMax = ' + oldMax + ' ↔ curMin = ' + oldMin + '，换完 curMax = ' + curMax + '、curMin = ' + curMin + '。账摆在这：旧最大接上负数得 ' + mulStr(oldMax, x) + '，跌得最惨；旧最小接上负数得 ' + mulStr(oldMin, x) + '，才是新的最大候选——<b>答案常常藏在"最小"里</b>，这就是必须成对维护 curMin 的原因。',
           do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
                     dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(), mst:{}, nst2:{},
                     vars:{x:x, curMax:curMax, curMin:curMin, ans:ans}, hlv:['curMax','curMin']})});
       } else {
-        F.push({hl:[5], no:5, tag:'正数/零', cls:'t-blue',
+        F.push({hl:[6], no:6, tag:'正数/零', cls:'t-blue',
           msg:'x = ' + x + ' 不是负数（乘正数不变号、乘 0 归零），curMax 和 curMin 的大小秩序不动，<b>不用互换</b>，直接进下面的 max/min 更新——只有负数才配触发"互换"这一步。',
           do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
                     dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(), mst:{}, nst2:{},
@@ -208,7 +209,7 @@ LC.register({
       const fromFresh = x >= cands;
       curMax = Math.max(x, cands);
       dpMax.push(curMax);
-      F.push({hl:[7], tag:'更新 curMax', cls:'t-blue',
+      F.push({hl:[8], tag:'更新 curMax', cls:'t-blue',
         msg:'<code>curMax = max(x, curMax·x)</code>：两个候选——<b>另起炉灶</b> = x = ' + x + '，<b>接着乘</b> = ' + mulStr(prevMax, x) + ' = ' + cands + ' → 取大的，<b>curMax = ' + curMax + '</b>' +
             (fromFresh ? '。前面的积拖了后腿（比如乘出过 0 或负数），不如从 x 重新开一段' : '。接在前面的段上继续乘更划算') + '。dpMax 表第 ' + k + ' 格刚写上这个值。',
         do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
@@ -219,7 +220,7 @@ LC.register({
       const candMin = curMin * x;
       curMin = Math.min(x, candMin);
       dpMin.push(curMin);
-      F.push({hl:[8], tag:'更新 curMin', cls:'t-violet',
+      F.push({hl:[9], tag:'更新 curMin', cls:'t-violet',
         msg:'对称地维护最惨的积：<code>curMin = min(x, curMin·x)</code>：另起炉灶 = ' + x + '，接着乘 = ' + candMin + ' → 取小的，<b>curMin = ' + curMin + '</b>（dpMin 表第 ' + k + ' 格落位）。别嫌它占地方——这颗"翻盘火种"一旦遇上后面的负数就会爆发成最大积，只记最大积的写法在 [2,3,-2,4,-1] 这类输入上会直接漏掉答案。',
         do: draw({nst:{[k]:'active'}, mk:[{name:'x', idx:k, cls:'mi', text:'▲ x'}], ix:{[k]:'on-i'},
                   dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(),
@@ -229,7 +230,7 @@ LC.register({
       const before = ans;
       const improve = curMax > before;
       if(improve){ ans = curMax; best = bestSeg(k); }
-      F.push({hl:[9], tag:'收网 ans', cls: improve ? 't-green' : 't-ink',
+      F.push({hl:[10], tag:'收网 ans', cls: improve ? 't-green' : 't-ink',
         msg:'<code>ans = max(ans, curMax) = max(' + before + ', ' + curMax + ')</code>' +
             (improve ? ' → <b>ans 刷新为 ' + ans + '</b>！目前最优子数组是 ' + segStr(best.s, best.e) + '，下方说明同步更新。'
                      : ' → ans 保持 ' + ans + '：以 ' + x + ' 结尾翻不出新高度，这次不收网。') +
@@ -241,7 +242,7 @@ LC.register({
     }
 
     const bestFinal = bestSeg(n - 1);
-    F.push({hl:[10], tag:'返回', cls:'t-dark',
+    F.push({hl:[11], tag:'返回', cls:'t-dark',
       msg:'扫完了，<code>return ans = ' + ans + '</code> 🎉 最优子数组：<b>' + segStr(bestFinal.s, bestFinal.e) + '</b>，积 = ' + prodStr(bestFinal.s, bestFinal.e) + '。复盘：骨架与"最大子数组和"相同（以 i 结尾的 DP + 随手收网），乘法只多两条规矩——curMin 成对维护、遇负数先互换；时间 O(n)、空间 O(1)。回头看 dpMin 那一行：一路记着最惨的积，就为负数翻盘这一刻。',
       do: draw({nst:{}, mk:[], ix:{},
                 dpMaxS:dpMax.slice(), dpMinS:dpMin.slice(),

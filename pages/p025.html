@@ -124,7 +124,7 @@ LC.register({
     };
     const info = 'head = ' + LCesc(vals.join('→') || '(空)') + '，pos = ' + pos + '：' +
       (hasCycle
-        ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）→ 有环。'
+        ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）→ 有环。'
         : '尾巴不指回任何节点 → 无环，没有紫色弧线。');
 
     let slow = N ? 'n0' : null, fast = N ? 'n0' : null;
@@ -155,7 +155,7 @@ LC.register({
     F.push({hl: [1,2], tag: '造链+成环', cls: 't-grey',
       msg: '先按输入把链造出来：head = ' + LCesc(vals.join('→') || '(空)') + '，共 ' + N + ' 个节点，' +
         (hasCycle
-          ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）——画面上那条紫色虚线弧就是这条回环，链从此没有"最后一个节点"。'
+          ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）——画面上那条紫色虚线弧就是这条回环，链从此没有"最后一个节点"。'
           : 'pos = -1，尾巴不指回任何节点——<b>没有环</b>，走到尾就是 None，画面上也没有紫色弧线。') +
         '为什么不能"傻走一遍"来判断？因为有环时指针会永远绕圈、程序根本停不下来——必须让两个速度不同的指针自己去分辨。',
       do: draw({ptr: ptrSF(), vars: varsSF(false)})});
@@ -293,7 +293,7 @@ LC.register({
       };
       const info = 'head = ' + LCesc(vals.join('→') || '(空)') + '，pos = ' + pos + '：' +
         (hasCycle
-          ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）→ 有环。'
+          ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）→ 有环。'
           : '尾巴不指回任何节点 → 无环，没有紫色弧线。');
 
       const visited = [];           // 已登记节点 key(按登记顺序)
@@ -315,7 +315,7 @@ LC.register({
       F.push({hl: [1,2], tag: '造链+成环', cls: 't-grey',
         msg: '先按输入把链造出来：head = ' + LCesc(vals.join('→') || '(空)') + '，共 ' + N + ' 个节点，' +
           (hasCycle
-            ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）——紫色虚线弧就是这条回环。'
+            ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）——紫色虚线弧就是这条回环。'
             : 'pos = -1，尾巴不指回任何节点——<b>没有环</b>，画面上也没有紫色弧线。') +
           '这一版不追不赶：拿一个哈希集合把<b>见过的每个节点</b>都记下来，走着瞧——撞见登记过的就是环，走到 None 就是无环。',
         do: draw({vis: [], st: {}, ptr: N ? [{key: 'n0', text: '▼ cur', cls: 'mi'}] : [],

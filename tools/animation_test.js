@@ -12,6 +12,29 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
   vm.runInContext([...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].at(-1)[1],s);
   const cfg = s.LC._cfgs[0];
   const inputs = [{values:{}},...(cfg.presets || [])];
+  const validate = input => s.LC.validateInput(cfg, input);
+  if(cfg.order === 12){
+    assert.throws(() => validate({s:'a',t:''}), /不能为空/);
+    inputs.push({values:{s:'aaaaab',t:'aab'},answer:'aab'});
+  }
+  if(cfg.order === 26) inputs.push({values:{head:[1,2,3,4],pos:2},answer:2});
+  if(cfg.order === 67){
+    assert.throws(() => validate({nums1:[],nums2:[]}), /同时为空/);
+    assert.throws(() => validate({nums1:[2,1],nums2:[3]}), /非递减/);
+    for(const nums1 of [[],[-10],[3,3],[99],[0,2,4,6,8]]){
+      const nums2=[-2,0,1,3,3,5,7,8,9];
+      const merged=nums1.concat(nums2).sort((a,b)=>a-b);
+      const answer=(merged[(merged.length-1)>>1]+merged[merged.length>>1])/2;
+      inputs.push({values:{nums1,nums2},answer},{values:{nums1:nums2,nums2:nums1},answer});
+    }
+  }
+  if(cfg.order === 78){
+    assert.throws(() => validate({nums:[0,1]}), /无法到达/);
+    assert.throws(() => validate({nums:[3,2,1,0,4]}), /无法到达/);
+    validate({nums:[2,0,1]});
+  }
+  if(cfg.order === 87) inputs.push({values:{nums:[-2,0,-2,-3,-4]},answer:12});
+  if(cfg.order === 94) inputs.push({values:{s:'zabccbaq'},answer:'abccba'});
   if(cfg.order === 28) inputs.push({values:{l1:[9,9],l2:[1]}});
   if(cfg.order === 27) inputs.push({values:{list1:[],list2:[]}},{values:{list1:[0,1],list2:[]}},{values:{list1:[1],list2:[2,3,4]}});
   if(cfg.order === 30) inputs.push({values:{head:[]}});
@@ -133,6 +156,7 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
     }
     frames.at(-1).do(viz);
     let expected = sc.sol(copy(input));
+    if('answer' in preset) assert.deepEqual(copy(expected),preset.answer,file+' independent result');
     if(cfg.order === 15){
       const a = input.nums, k = a.length ? input.k % a.length : 0;
       expected = k ? a.slice(-k).concat(a.slice(0,-k)) : a;

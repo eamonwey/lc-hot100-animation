@@ -45,7 +45,7 @@
 <div class="head">
   <h1>📖 LeetCode 热题 100 · 速查手册</h1>
   <p>101 张复习卡: 核心一句话 + 完整 Python 代码 + 复杂度。由 <a href="index.html">动画题解</a> 自动生成,
-     打印(Ctrl+P)可当纸质复习册。生成时间: 2026/12/5 11:09:29</p>
+     打印(Ctrl+P)可当纸质复习册。生成时间: 2026/12/28 08:56:13</p>
   <div><a class="toc" href="#cat-哈希">🗂哈希 · 3</a><a class="toc" href="#cat-双指针">👉双指针 · 4</a><a class="toc" href="#cat-滑动窗口">🪟滑动窗口 · 2</a><a class="toc" href="#cat-子串">🧵子串 · 3</a><a class="toc" href="#cat-普通数组">🔢普通数组 · 5</a><a class="toc" href="#cat-矩阵">⬜矩阵 · 4</a><a class="toc" href="#cat-链表">🔗链表 · 14</a><a class="toc" href="#cat-二叉树">🌳二叉树 · 15</a><a class="toc" href="#cat-图论">🗺图论 · 4</a><a class="toc" href="#cat-回溯">🧭回溯 · 8</a><a class="toc" href="#cat-二分查找">🔍二分查找 · 6</a><a class="toc" href="#cat-栈">🥞栈 · 5</a><a class="toc" href="#cat-堆">⛰堆 · 3</a><a class="toc" href="#cat-贪心算法">💰贪心算法 · 4</a><a class="toc" href="#cat-动态规划">📈动态规划 · 10</a><a class="toc" href="#cat-多维动态规划">🧮多维动态规划 · 5</a><a class="toc" href="#cat-技巧">🎩技巧 · 6</a></div>
 </div>
 <main>
@@ -118,7 +118,7 @@
                     while l &lt; r and nums[r] == nums[r - 1]: r -= 1  # 去重③: 跳过重复右数
                     l += 1; r -= 1      # 双双内缩, 找下一组
         return res
-</pre><p class="cx">时间 O(n²)（排序 + 一层双指针）　·　空间 O(log n)（排序递归栈，不算答案）</p><p class="lnk"><a href="pages/p006.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/3sum/" target="_blank">力扣原题 ↗</a></p></section><section class="card d3"><h3><span class="pn">P007 · LC42</span> 接雨水 <span class="df d3">困难</span></h3><p class="ap">解法: 双指针 + 两侧最大值，水往矮处流</p><p class="idea">💡 水位由两侧最高墙中较矮的一堵决定：lm < rm 时第 l 格水位必是 lm（右边罩得住），放心结算再移动矮的一侧——一趟扫完，空间 O(1)。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n²)（排序 + 一层双指针）　·　最坏辅助空间 O(n)（Python 排序缓冲区，不计答案）</p><p class="lnk"><a href="pages/p006.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/3sum/" target="_blank">力扣原题 ↗</a></p></section><section class="card d3"><h3><span class="pn">P007 · LC42</span> 接雨水 <span class="df d3">困难</span></h3><p class="ap">解法: 双指针 + 两侧最大值，水往矮处流</p><p class="idea">💡 水位由两侧最高墙中较矮的一堵决定：lm < rm 时第 l 格水位必是 lm（右边罩得住），放心结算再移动矮的一侧——一趟扫完，空间 O(1)。</p><pre class="code">class Solution:
     def trap(self, height):
         ans = 0
         l, r = 0, len(height) - 1      # 两个哨兵
@@ -216,22 +216,22 @@ class Solution:
             need[c] = need.get(c, 0) + 1
         win = {}                         # 购物车: 窗口里已有多少
         valid = 0                        # 已凑够需求的字符种类数
-        best, l = '', 0                  # 最优答案 与 左端
+        best, l = None, 0                # best 记录左闭右开区间
         for r, c in enumerate(s):        # 阶段1: 右端一路扩张
             if c in need:
                 win[c] = win.get(c, 0) + 1
                 if win[c] == need[c]:    # 这种字符正好凑够
                     valid += 1
             while valid == len(need):    # 阶段2: 凑齐了 → 收缩
-                if not best or r - l + 1 &lt; len(best):
-                    best = s[l:r+1]      # 记下更短的覆盖
+                if best is None or r - l + 1 &lt; best[1] - best[0]:
+                    best = (l, r + 1)    # 只存下标，避免反复复制
                 d = s[l]                 # 看看左端要扔谁
                 if d in need:
                     if win[d] == need[d]:
                         valid -= 1       # 扔完后这种字符不够了
                     win[d] -= 1
                 l += 1
-        return best
+        return s[best[0]:best[1]] if best else ''
 </pre><p class="cx">时间 O(|s| + |t|)（两个指针各走一趟）　·　空间 O(|Σ|)（need/win 最多装字符集大小）</p><p class="lnk"><a href="pages/p012.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/minimum-window-substring/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-普通数组">🔢 普通数组</h2><section class="card d2"><h3><span class="pn">P013 · LC53</span> 最大子数组和 <span class="df d2">中等</span></h3><p class="ap">解法: DP：前缀为负就丢掉</p><p class="idea">💡 一路走一路攒和：cur 攒成负数就当场扔掉重开——"前面的累赘一个不带"；ans 只负责记下 cur 跑出的最高分。</p><pre class="code">class Solution:
     def maxSubArray(self, nums):
         ans = nums[0]               # 全局最大: 至少选一个数
@@ -320,7 +320,7 @@ class Solution:
             if nums[i] != i + 1:       # 第一个对不上号的
                 return i + 1           # 缺的就是它
         return n + 1                   # 1~n 全齐, 答案是 n+1
-</pre><p class="cx">时间 O(n)（每个数最多被换一次家）　·　空间 O(1)（原地交换，不开新表）</p><p class="lnk"><a href="pages/p017.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/first-missing-positive/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-矩阵">⬜ 矩阵</h2><section class="card d2"><h3><span class="pn">P018 · LC73</span> 矩阵置零 <span class="df d2">中等</span></h3><p class="ap">解法: 首行首列当标记位</p><p class="idea">💡 先立记号后置零：某行有 0 → 行首记 0，某列有 0 → 列首记 0；首行首列当记号本，fr/fc 先抄底。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n)（每次交换至少让一个数永久归位，最多交换 n 次）　·　空间 O(1)（原地交换，不开新表）</p><p class="lnk"><a href="pages/p017.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/first-missing-positive/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-矩阵">⬜ 矩阵</h2><section class="card d2"><h3><span class="pn">P018 · LC73</span> 矩阵置零 <span class="df d2">中等</span></h3><p class="ap">解法: 首行首列当标记位</p><p class="idea">💡 先立记号后置零：某行有 0 → 行首记 0，某列有 0 → 列首记 0；首行首列当记号本，fr/fc 先抄底。</p><pre class="code">class Solution:
     def setZeroes(self, matrix):
         m, n = len(matrix), len(matrix[0])
         fr = any(matrix[0][j] == 0 for j in range(n))   # 首行自带 0 吗?
@@ -777,7 +777,7 @@ class Solution:
             go(node.right)                 # 3) 再走右边
         go(root)
         return seq[k - 1]                  # 第 k 个记下的就是答案
-</pre><p class="cx">时间最坏 O(n)，平均 O(h + k)　·　空间 O(h)（递归栈，h 为树高）</p><p class="lnk"><a href="pages/p043.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/kth-smallest-element-in-a-bst/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P044 · LC199</span> 二叉树的右视图 <span class="df d2">中等</span></h3><p class="ap">解法: 层序取每层最后一个</p><p class="idea">💡 层序遍历照旧，唯一附加动作：每层弹到第 n 个（i == n-1）时把它的值记进 ans——那就是右侧能看到的一切。</p><pre class="code">from collections import deque
+</pre><p class="cx">时间 O(h + k)，最坏 O(n)　·　空间 O(h + k)（递归栈与 seq）</p><p class="lnk"><a href="pages/p043.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/kth-smallest-element-in-a-bst/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P044 · LC199</span> 二叉树的右视图 <span class="df d2">中等</span></h3><p class="ap">解法: 层序取每层最后一个</p><p class="idea">💡 层序遍历照旧，唯一附加动作：每层弹到第 n 个（i == n-1）时把它的值记进 ans——那就是右侧能看到的一切。</p><pre class="code">from collections import deque
 
 class Solution:
     def rightSideView(self, root):
@@ -832,7 +832,7 @@ class Solution:
             root.right = build(pre[mid+1:], ino[mid+1:])   # 右半段
             return root
         return build(preorder, inorder)    # 返回树的根节点
-</pre><p class="cx">时间 O(n²)（切片版；下标 + 哈希可优化到 O(n)）　·　空间 O(n)（切片开销 + 递归栈 O(h)）</p><p class="lnk"><a href="pages/p046.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P047 · LC437</span> 路径总和 III <span class="df d2">中等</span></h3><p class="ap">解法: 前缀和 + 回溯（哈希计数）</p><p class="idea">💡 像"和为 K 的子数组"在树上重演：cur 是前缀和，cnt 记每个前缀出现过几次，cnt[cur − target] 就是到此节点收口、和为 target 的路径条数；回溯时注销。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n²)（切片版；下标 + 哈希可优化到 O(n)）　·　最坏空间 O(n²)（单链树各层同时保留切片，递归栈另占 O(h)）</p><p class="lnk"><a href="pages/p046.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P047 · LC437</span> 路径总和 III <span class="df d2">中等</span></h3><p class="ap">解法: 前缀和 + 回溯（哈希计数）</p><p class="idea">💡 像"和为 K 的子数组"在树上重演：cur 是前缀和，cnt 记每个前缀出现过几次，cnt[cur − target] 就是到此节点收口、和为 target 的路径条数；回溯时注销。</p><pre class="code">class Solution:
     def pathSum(self, root, targetSum):
         cnt = {0: 1}                  # 前缀和 -&gt; 出现次数(空前缀哨兵)
         ans = 0
@@ -1136,7 +1136,7 @@ class Solution:
                 for ch in phone[d]:       # 拼上本数字的每个字母
                     q.append(cur + ch)    # 变长一格, 排到队尾
         return list(q)                    # 队列里剩下的就是全部组合
-</pre><p class="cx">时间 O(n·4^n)（每个组合拼串 O(n)）　·　空间 O(4^n)（队列最宽时≈整层组合，峰值远大于回溯版的 O(n)）</p></div><p class="lnk"><a href="pages/p056.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/letter-combinations-of-a-phone-number/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P057 · LC39</span> 组合总和 <span class="df d2">中等</span></h3><p class="ap">解法: 可重复选取 + 剪枝回溯</p><p class="idea">💡 两个动作走天下：再选一次当前数（i 不动），或者跳过它（i+1）。left 减到 0 收答案，减到负数立刻剪枝。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n·4^n)（每个组合拼串 O(n)）　·　空间 O(n·4^n)（队列最宽时≈整层组合，峰值远大于回溯版的 O(n)）</p></div><p class="lnk"><a href="pages/p056.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/letter-combinations-of-a-phone-number/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P057 · LC39</span> 组合总和 <span class="df d2">中等</span></h3><p class="ap">解法: 可重复选取 + 剪枝回溯</p><p class="idea">💡 两个动作走天下：再选一次当前数（i 不动），或者跳过它（i+1）。left 减到 0 收答案，减到负数立刻剪枝。</p><pre class="code">class Solution:
     def combinationSum(self, candidates, target):
         ans, path = [], []
 
@@ -1259,7 +1259,7 @@ class Solution:
                 col.discard(c); d1.discard(r - c); d2.discard(r + c)
         dfs(0)
         return ans
-</pre><p class="cx">时间 O(n!) 量级（三集合剪枝）　·　空间 O(n)（集合 + 递归栈，棋盘 O(n²)）</p><p class="lnk"><a href="pages/p061.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/n-queens/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-二分查找">🔍 二分查找</h2><section class="card d1"><h3><span class="pn">P062 · LC35</span> 搜索插入位置 <span class="df d1">简单</span></h3><p class="ap">解法: 左闭右闭二分，找不到就插 left</p><p class="idea">💡 左闭右闭 + while left<=right + 缩区间必用 mid±1；循环结束时 left 左边全 < target、右边全 ≥ target——所以 left 就是插入点。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(n!) 量级（三集合剪枝）　·　辅助空间 O(n²)（棋盘占 O(n²)，集合与递归栈占 O(n)）</p><p class="lnk"><a href="pages/p061.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/n-queens/" target="_blank">力扣原题 ↗</a></p></section><h2 id="cat-二分查找">🔍 二分查找</h2><section class="card d1"><h3><span class="pn">P062 · LC35</span> 搜索插入位置 <span class="df d1">简单</span></h3><p class="ap">解法: 左闭右闭二分，找不到就插 left</p><p class="idea">💡 左闭右闭 + while left<=right + 缩区间必用 mid±1；循环结束时 left 左边全 < target、右边全 ≥ target——所以 left 就是插入点。</p><pre class="code">class Solution:
     def searchInsert(self, nums, target):
         left, right = 0, len(nums) - 1
         while left &lt;= right:            # 区间 [left,right] 还有格子
@@ -1351,20 +1351,20 @@ class Solution:
             else:                        # mid 比 nums[r] 大 → 断崖在 mid 右侧
                 l = mid + 1              # mid 连自己一起出局
         return nums[l]                   # 收缩到只剩一个, 它就是最小
-</pre><p class="cx">时间 O(log n)　·　空间 O(1)</p><p class="lnk"><a href="pages/p066.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/" target="_blank">力扣原题 ↗</a></p></section><section class="card d3"><h3><span class="pn">P067 · LC4</span> 寻找两个正序数组的中位数 <span class="df d3">困难</span></h3><p class="ap">解法: 第 k 小：每次淘汰 k/2 个</p><p class="idea">💡 找第 k 小不必合并：两边各看第 k/2 个，较小的那一批前 k/2 个绝不可能是第 k 名——整队淘汰，k 每轮砍半，log 轮见分晓。</p><pre class="code">class Solution:
+</pre><p class="cx">时间 O(log n)　·　空间 O(1)</p><p class="lnk"><a href="pages/p066.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/" target="_blank">力扣原题 ↗</a></p></section><section class="card d3"><h3><span class="pn">P067 · LC4</span> 寻找两个正序数组的中位数 <span class="df d3">困难</span></h3><p class="ap">解法: 第 k 小：每次淘汰 k/2 个</p><p class="idea">💡 用 x、y 标记两个有序数组的起点。比较两个窗口至多第 k//2 个数，删去较小一侧的对应前缀，同时减小 k。只移动下标，不复制数组。</p><pre class="code">class Solution:
     def findMedianSortedArrays(self, nums1, nums2):
-        def kth(a, b, k):                 # 合并后第 k 小(k 从 1 起)
-            if len(a) &gt; len(b):           # 让 a 恒为较短的那个
-                return kth(b, a, k)
-            if not a:                     # a 空了: 答案就是 b 的第 k 个
-                return b[k - 1]
+        def kth(a, b, k, x=0, y=0):      # x、y 是两个窗口的起点
+            if len(a) - x &gt; len(b) - y:
+                return kth(b, a, k, y, x)
+            if x == len(a):
+                return b[y + k - 1]
             if k == 1:                    # 两边都非空: 小者即第 1 小
-                return min(a[0], b[0])
-            i = min(k // 2, len(a))       # a 派第 i 个应战
-            j = min(k // 2, len(b))       # b 派第 j 个应战
-            if a[i - 1] &lt;= b[j - 1]:      # a 的第 i 个不大于 b 的第 j 个
-                return kth(a[i:], b, k - i)   # a 前 i 个挤不进前 k 名, 淘汰
-            return kth(a, b[j:], k - j)       # 否则淘汰 b 的前 j 个
+                return min(a[x], b[y])
+            i = min(k // 2, len(a) - x)
+            j = min(k // 2, len(b) - y)
+            if a[x + i - 1] &lt;= b[y + j - 1]:
+                return kth(a, b, k - i, x + i, y)
+            return kth(a, b, k - j, x, y + j)
         total = len(nums1) + len(nums2)
         if total % 2:                     # 奇数: 中位数 = 正中那一个
             return kth(nums1, nums2, total // 2 + 1)
@@ -1426,7 +1426,7 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
             else:
                 cur += ch                  # 普通字母直接接上
         return cur
-</pre><p class="cx">时间 O(M + n)（M = 输出串长）　·　空间 O(M)（两个栈 + 当前串）</p><p class="lnk"><a href="pages/p070.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/decode-string/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P071 · LC739</span> 每日温度 <span class="df d2">中等</span></h3><p class="ap">解法: 单调栈存下标，等更热的来收割</p><p class="idea">💡 单调栈存"还在等更热天"的下标：更热的天一来，就把栈里所有比它冷的天一次结清（ans[j] = i − j），然后自己进栈继续等。每个下标进栈一次、出栈一次，总共 O(n)。</p><pre class="code">class Solution:
+</pre><p class="cx">时间上界 O(n·M + n)（含字符串复制，M 为输出长度）　·　空间 O(n + M)</p><p class="lnk"><a href="pages/p070.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/decode-string/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P071 · LC739</span> 每日温度 <span class="df d2">中等</span></h3><p class="ap">解法: 单调栈存下标，等更热的来收割</p><p class="idea">💡 单调栈存"还在等更热天"的下标：更热的天一来，就把栈里所有比它冷的天一次结清（ans[j] = i − j），然后自己进栈继续等。每个下标进栈一次、出栈一次，总共 O(n)。</p><pre class="code">class Solution:
     def dailyTemperatures(self, temperatures):
         n = len(temperatures)
         ans = [0] * n                # 默认 0: 后面没有更热的天
@@ -1687,7 +1687,8 @@ class Solution:                  # 校验驱动: 模拟评测器按 ops 序列�
 </pre><p class="cx">时间 O(n log n)（每个数一次二分）　·　空间 O(n)（tails 数组）</p></div><p class="lnk"><a href="pages/p086.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/longest-increasing-subsequence/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P087 · LC152</span> 乘积最大子数组 <span class="df d2">中等</span></h3><p class="ap">解法: 同时维护最大积和最小积</p><p class="idea">💡 最大积可能来自"之前的最大积"，也可能来自"之前的最小积"（乘上负数翻盘）——所以 curMax、curMin 成对维护，遇负数先互换：curMax = max(x, curMax·x)，curMin = min(x, curMin·x)。</p><pre class="code">class Solution:
     def maxProduct(self, nums):
         curMax = curMin = ans = nums[0]   # 以当前元素结尾的最大/最小积 &amp; 全局答案
-        for x in nums[1:]:                # 逐个把 x 接到子数组末尾
+        for i in range(1, len(nums)):                # 逐个把 x 接到子数组末尾
+            x = nums[i]
             if x &lt; 0:                     # 乘负数: 大变小, 小变大
                 curMax, curMin = curMin, curMax   # 先互换, 负负得正有救
             curMax = max(x, curMax * x)   # 另起炉灶 or 接着乘, 取大者
@@ -1796,15 +1797,15 @@ class Solution:                  # 校验驱动: 模拟评测器按 ops 序列�
 </pre><p class="cx">时间 O(m·n)　·　空间 O(m·n)（整张 DP 表）</p><p class="lnk"><a href="pages/p093.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/edit-distance/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P094 · LC5</span> 最长回文子串 <span class="df d2">中等</span></h3><p class="ap">解法: 中心扩展：奇偶两种中心</p><p class="idea">💡 枚举每个中心（奇 + 偶两种），L、R 向两边扩到不能扩为止，用 r−l−1 量长度，破纪录就记下 —— O(n²) 但代码最短、最不容易写错。</p><pre class="code">class Solution:
     def longestPalindrome(self, s):
         n = len(s)
-        best = ''
+        best = (0, 0)  # 左闭右开区间
         for c in range(n):          # 每个位置当一次中心
             for l, r in [(c, c), (c, c+1)]: # 奇/偶中心
                 while l &gt;= 0 and r &lt; n and s[l]==s[r]:
                     l -= 1          # 两侧相等, 左针左移
                     r += 1          # 右针右移
-                if r - l - 1 &gt; len(best): # 更长的回文
-                    best = s[l + 1:r]   # 记下新答案
-        return best
+                if r - l - 1 &gt; best[1] - best[0]: # 更长的回文
+                    best = (l + 1, r)   # 记下新答案
+        return s[best[0]:best[1]]
 </pre><p class="cx">时间 O(n²)　·　空间 O(1)（只记最佳区间）</p><div class="altblock"><p class="altlab">📘 解法二 · 官方 · 区间 DP</p><p class="idea alt-idea">💡 dp[i][j] = 两端相等 且（长度 ≤3 或 里层 dp[i+1][j−1] 回文）——按长度从小到大填表，短串铺路、长串查表，边填边记最长。</p><pre class="code">class Solution:
     def longestPalindrome(self, s):
         n = len(s)

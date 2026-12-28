@@ -42,7 +42,7 @@ LC.register({
 
   qa: [
     {q:'valid 为什么在 win[c] == need[c] 那一刻才 +1 / -1？',
-     a:'valid 统计的是"恰好凑够"的种类：win[c] 从 1 涨到 2（需求是 1）不算新成就。收缩时也要在"扔掉这一个就不够"的那一刻才 -1。两边对称之后，<b>valid == len(need) 就精确等价于"窗口覆盖了 t"</b>，判断只需要 O(1)。'},
+     a:'valid 统计的是数量达到或超过需求的种类：win[c] 从 1 涨到 2（需求是 1）不算新成就。收缩时也要在"扔掉这一个就不够"的那一刻才 -1。两边对称之后，<b>valid == len(need) 就精确等价于"窗口覆盖了 t"</b>，判断只需要 O(1)。'},
     {q:'扩张和收缩为什么要写成两层循环？',
      a:'外层 for 让 r 无条件右移——每个字符只进窗口一次；内层 while 只在"凑齐"时触发，让 l 能一口气连扔多个字符。两个指针各自都只走一趟，所以总时间是 O(|s| + |t|)，不是 O(n²)。'},
     {q:'窗口里 t 不要的字符怎么办？',
@@ -57,6 +57,9 @@ LC.register({
     {key:'s', label:'s', type:'str', def:'ADOBECODEBANC'},
     {key:'t', label:'t', type:'str', def:'ABC'}
   ],
+  validate({t}){
+    if(!t.length) throw new Error('目标串 t 不能为空。');
+  },
   presets: [
     {label:'ADOBECODEBANC / ABC', values:{s:'ADOBECODEBANC', t:'ABC'}},
     {label:'a / a（最小）', values:{s:'a', t:'a'}},
@@ -71,22 +74,22 @@ LC.register({
             need[c] = need.get(c, 0) + 1
         win = {}                         # 购物车: 窗口里已有多少
         valid = 0                        # 已凑够需求的字符种类数
-        best, l = '', 0                  # 最优答案 与 左端
+        best, l = None, 0                # best 记录左闭右开区间
         for r, c in enumerate(s):        # 阶段1: 右端一路扩张
             if c in need:
                 win[c] = win.get(c, 0) + 1
                 if win[c] == need[c]:    # 这种字符正好凑够
                     valid += 1
             while valid == len(need):    # 阶段2: 凑齐了 → 收缩
-                if not best or r - l + 1 < len(best):
-                    best = s[l:r+1]      # 记下更短的覆盖
+                if best is None or r - l + 1 < best[1] - best[0]:
+                    best = (l, r + 1)    # 只存下标，避免反复复制
                 d = s[l]                 # 看看左端要扔谁
                 if d in need:
                     if win[d] == need[d]:
                         valid -= 1       # 扔完后这种字符不够了
                     win[d] -= 1
                 l += 1
-        return best
+        return s[best[0]:best[1]] if best else ''
 `,
 
   sol(input){
@@ -95,7 +98,7 @@ LC.register({
     for(const c of t) need[c] = (need[c] || 0) + 1;
     const kinds = Object.keys(need).length;
     const win = {};
-    let valid = 0, l = 0, best = '';
+    let valid = 0, l = 0, best = null;
     for(let r = 0; r < s.length; r++){
       const c = s[r];
       if(need[c] != null){
@@ -103,7 +106,7 @@ LC.register({
         if(win[c] === need[c]) valid++;
       }
       while(valid === kinds){
-        if(!best || r - l + 1 < best.length) best = s.slice(l, r + 1);
+        if(!best || r - l + 1 < best[1] - best[0]) best = [l, r + 1];
         const d = s[l];
         if(need[d] != null){
           if(win[d] === need[d]) valid--;
@@ -112,7 +115,7 @@ LC.register({
         l++;
       }
     }
-    return best;
+    return best ? s.slice(...best) : '';
   },
   expected: 'BANC',
 
@@ -169,7 +172,7 @@ LC.register({
       if(ri != null) m.push({name:'r', idx:ri, cls:'mi', text:'▲ r'});
       return m;
     };
-    const vars = o => ({r:o.r, c:o.c, l:o.l, valid:o.valid + '/' + kinds, best:o.best || '（还没有）'});
+    const vars = o => ({r:o.r, c:o.c, l:o.l, valid:o.valid + '/' + kinds, 最佳子串:o.best || '（还没有）'});
 
     const draw = (o) => (v) => {
       v.arr('s', S, {
@@ -247,7 +250,7 @@ LC.register({
             tag:'量一量', cls:better ? 't-green' : 't-grey',
             msg: better
               ? '动手扔之前先量长短：窗口长 <b>' + curLen + '</b>' + (prevBest ? '，比 best <code>"' + LCesc(prevBest) + '"</code>（长 ' + prevBest.length + '）更短' : '，这是第一段合法窗口') +
-                ' → 记下 <code>best = "' + LCesc(best) + '"</code>（画面紫格标出这段）。必须趁还没扔就记：扔掉 s[' + l + '] 后窗口可能立刻不合法，这个瞬间错过就不再来。'
+                ' → 只记下区间 <code>best = (' + l + ', ' + (r+1) + ')</code>，对应 <code>"' + LCesc(best) + '"</code>（画面紫格标出这段）。必须趁还没扔就记：扔掉 s[' + l + '] 后窗口可能立刻不合法，这个瞬间错过就不再来。'
               : '窗口长 ' + curLen + '，不比 best <code>"' + LCesc(prevBest) + '"</code>（长 ' + prevBest.length + '）短 → 不更新。best 只会越换越短，继续收缩。',
             do: draw({states:better ? stTarget(l, r) : stCovered(l, r, {}), marks:marks(l, r),
                       vars:vars({r:r, c:c, l:l, valid:valid, best:best})})});

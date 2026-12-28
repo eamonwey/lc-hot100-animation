@@ -64,29 +64,29 @@ LC.register({
   code: `class Solution:
     def longestPalindrome(self, s):
         n = len(s)
-        best = ''
+        best = (0, 0)  # 左闭右开区间
         for c in range(n):          # 每个位置当一次中心
             for l, r in [(c, c), (c, c+1)]: # 奇/偶中心
                 while l >= 0 and r < n and s[l]==s[r]:
                     l -= 1          # 两侧相等, 左针左移
                     r += 1          # 右针右移
-                if r - l - 1 > len(best): # 更长的回文
-                    best = s[l + 1:r]   # 记下新答案
-        return best
+                if r - l - 1 > best[1] - best[0]: # 更长的回文
+                    best = (l + 1, r)   # 记下新答案
+        return s[best[0]:best[1]]
 `,
 
   sol(input){
     const s = String(input.s || '');
     const n = s.length;
-    let best = '';
+    let start = 0, end = 0;
     for(let c = 0; c < n; c++){
       for(const lr of [[c, c], [c, c + 1]]){
         let l = lr[0], r = lr[1];
         while(l >= 0 && r < n && s[l] === s[r]){ l--; r++; }
-        if(r - l - 1 > best.length) best = s.slice(l + 1, r);
+        if(r - l - 1 > end - start){ start = l + 1; end = r; }
       }
     }
-    return best;
+    return s.slice(start, end);
   },
   expected: 'bab',
 
@@ -148,7 +148,7 @@ LC.register({
     };
 
     F.push({hl:[1,2,3,4], tag:'初始化', cls:'t-grey',
-      msg:'best 先记空串（画面暂无绿色格子）。回文天生对称：中心一定，左右两半必然镜像——所以不用建 DP 表，直接<b>把每个位置都当一次中心</b>，L、R 两根名牌从中心向两边同步伸，最外层两个字符相等就再伸一格，伸不动就量长度，破纪录就换答案。注意每个中心要试<b>两遍</b>：奇中心（一个字符居中，如 "aba"）和偶中心（两个字符中间那条缝居中，如 "abba"）——少试一种就会漏答案，比如 "cbbd" 里的 "bb" 只有偶中心能找到。',
+      msg:'best 先记空区间 (0, 0)（画面暂无绿色格子）。回文天生对称：中心一定，左右两半必然镜像——所以不用建 DP 表，直接<b>把每个位置都当一次中心</b>，L、R 两根名牌从中心向两边同步伸，最外层两个字符相等就再伸一格，伸不动就量长度，破纪录就换答案。注意每个中心要试<b>两遍</b>：奇中心（一个字符居中，如 "aba"）和偶中心（两个字符中间那条缝居中，如 "abba"）——少试一种就会漏答案，比如 "cbbd" 里的 "bb" 只有偶中心能找到。',
       do: draw({st:{}, mk:[], info:info('done', -1, -1), vars:{c:'—', l:'—', r:'—', 最佳:'(空)'}})});
 
     for(let c = 0; c < n; c++){
@@ -201,7 +201,7 @@ LC.register({
           msg: rec
             ? '本轮量出长 ' + len + ' 的回文 <b>' + palTxt(l + 1, r - 1) + '</b>，比原最佳 ' +
               (oldLen ? '"' + LCesc(oldBest) + '"（长 ' + oldLen + '）' : '（空）') +
-              ' 更长 → <b>破纪录！</b><code>best = "' + LCesc(best) + '"</code> 🎉 整个算法不需要任何表格：每个中心只记两个区间端点，空间 O(1)——画面上绿色格子换成了新的最佳回文。'
+              ' 更长 → <b>破纪录！</b>记录区间 <code>(' + (l+1) + ', ' + r + ')</code>，对应 <code>"' + LCesc(best) + '"</code> 🎉 整个算法不需要任何表格：每个中心只记两个区间端点，空间 O(1)——画面上绿色格子换成了新的最佳回文。'
             : '本轮只量出长 ' + len + '，不超过当前最佳（长 ' + best.length + '）→ best 保持 <code>"' + LCesc(best) + '"</code> 不变。注意比较用的是<b>严格大于</b>：同样长不替换，所以像 "babad" 会保住先扫到的 "bab"，后面等长的 "aba" 顶不掉它（题目允许返回任意一个）。画面上绿色保持原区间，本轮扩出的部分用蓝色浅标。',
           do: draw({st: recSt, mk: mkOf(l, r, null),
                     info:info('done', l, r),
@@ -210,7 +210,7 @@ LC.register({
     }
 
     F.push({hl:[12], tag:'返回', cls:'t-dark',
-      msg:'所有中心（每个都试了奇、偶两遍）扫完：<code>return best</code> = <b>"' + LCesc(best) + '"</b>（长 ' + best.length + '）🎉。复盘：n 个中心 × 每个最多扩 O(n) 步 → 时间 O(n²)，全程只存两个区间端点 → 空间 O(1)；相比区间 DP 要背 O(n²) 的表，中心扩展代码最短、最不易错，面试首选。绿色格子就是最终答案——最长回文子串。',
+      msg:'所有中心（每个都试了奇、偶两遍）扫完：<code>return s[best[0]:best[1]]</code> = <b>"' + LCesc(best) + '"</b>（长 ' + best.length + '）🎉。复盘：n 个中心 × 每个最多扩 O(n) 步 → 时间 O(n²)，全程只存两个区间端点 → 空间 O(1)；相比区间 DP 要背 O(n²) 的表，中心扩展代码最短、最不易错，面试首选。绿色格子就是最终答案——最长回文子串。',
       do: (function(){
         const st = {};
         for(let k = bestL; k <= bestR; k++) st[k] = 'done';

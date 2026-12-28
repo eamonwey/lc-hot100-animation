@@ -42,7 +42,7 @@ LC.register({
     {q:'为什么"一个回开头、同步走"就能找到入口？',
      a:'设头到入口 a 步、入口到相遇点 b 步、环长 c。相遇时 fast 比 slow 多绕了整圈：fast = slow + k·c，而 fast = 2·slow，解出 <b>a = (k-1)·c + (c-b)</b>。右边正是"从相遇点往前走 (c-b) 再绕整圈"的距离——所以从头走的 p 和从相遇点走的 meet 走 a 步后在入口碰头。'},
     {q:'相遇点一定就是入环口吗？',
-     a:'不一定！本页默认用例里相遇点在第 3 个节点、入口在第 1 个——正好不同。换 preset「3→2→0→4, pos=2」也能看到两处不是同一节点。'},
+     a:'不一定！本页默认用例里相遇点在下标 3 的节点、入口在下标 1——正好不同。换 preset「3→2→0→4, pos=2」时，slow 走 2 步、fast 走 4 步，两者都停在下标 2，恰好在入口相遇。'},
     {q:'和上一题（141）的代码差别在哪？',
      a:'141 相遇就 return True；142 相遇只是"中场哨"——拿到相遇点后还要跑阶段二。结构上就是把 141 的 return 换成"布置找入口"。'},
     {q:'复杂度？',
@@ -101,12 +101,12 @@ LC.register({
 
   quiz: [
     {q:'阶段一 fast 追上 slow 的那个节点，就是入环口吗？',
-     options:['一定是——追上就说明到入口了','不一定！相遇点在环内由圈长决定，一般在入环口后面一段（默认用例里相遇在第 3 个节点、入口在第 1 个），必须靠阶段二重新定位','一定不是，两者永远差一整圈'],
+     options:['一定是——追上就说明到入口了','不一定！相遇位置取决于圈长和入环前的距离（默认用例里相遇在下标 3 的节点、入口在下标 1），必须靠阶段二重新定位','一定不是，两者永远差一整圈'],
      answer:1,
      explain:'fast 是在环里绕圈「套圈」追上 slow 的，追上位置取决于圈长和 head 到入口的距离，通常落在环的中段而不是入口。默认用例 [3,2,0,-4] pos=1 里，入口是下标 1，相遇点却是下标 3（值 -4）——两处明显不同。所以 141 题「相遇即有环」的结论到这里只算半场：拿到了相遇点，还要跑阶段二才能锁定入口。',
      jumpTo:17},
-    {q:'默认链 [3,2,0,-4]、pos=1：阶段一在第 3 个节点（值 -4）相遇。阶段二 p 从 head 出发，和 meet 同步走几步后在哪儿碰头？入口下标是？',
-     options:['各走 1 步，在第 1 个节点（值 2）碰头 → entry = 1','各走 3 步，回到相遇点（值 -4）碰头 → entry = 3','各走 2 步，在第 2 个节点（值 0）碰头 → entry = 2'],
+    {q:'默认链 [3,2,0,-4]、pos=1：阶段一在下标 3 的节点（值 -4）相遇。阶段二 p 从 head 出发，和 meet 同步走几步后在哪儿碰头？入口下标是？',
+     options:['各走 1 步，在下标 1 的节点（值 2）碰头 → entry = 1','各走 3 步，回到相遇点（值 -4）碰头 → entry = 3','各走 2 步，在下标 2 的节点（值 0）碰头 → entry = 2'],
      answer:0,
      explain:'meet 站在下标 3，它的 next 沿紫色弧线绕回下标 1——那正是入环口，所以 meet 第 1 步就踩到入口；p 从 head 走 a = 1 步也恰好到达下标 1。两人同步各迈一步、同时落上同一个节点 → entry = 1。误选「回到相遇点」是想当然以为同步走要绕一整圈——其实 a = (k−1)·c + (c−b) 保证两段路程同时走完，常常一两步就见。',
      jumpTo:21},
@@ -134,7 +134,7 @@ LC.register({
     };
     const info = 'head = ' + LCesc(vals.join('→') || '(空)') + '，pos = ' + pos + '：' +
       (hasCycle
-        ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）→ 有环。'
+        ? '尾节点（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）→ 有环。'
         : '尾巴不指回任何节点 → 无环，没有紫色弧线。');
 
     let slow = N ? 'n0' : null, fast = N ? 'n0' : null;
@@ -174,7 +174,7 @@ LC.register({
     F.push({hl: [1,2], tag: '造链+成环', cls: 't-grey',
       msg: '先按输入把链造出来：head = ' + LCesc(vals.join('→') || '(空)') + '，共 ' + N + ' 个节点，' +
         (hasCycle
-          ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回第 <b>' + pos + '</b> 个节点（值 ' + vals[pos] + '）——紫色虚线弧就是回环，弧线的落点正是本题要找的<b>入环口</b>（现在先记住它在第 ' + pos + ' 个，动画结束见分晓）。'
+          ? '再把尾巴（值 ' + vals[N - 1] + '）的 next 指回下标为 <b>' + pos + '</b> 的节点（值 ' + vals[pos] + '）——紫色虚线弧就是回环，弧线的落点正是本题要找的<b>入环口</b>（现在先记住它在第 ' + pos + ' 个，动画结束见分晓）。'
           : 'pos = -1，尾巴不指回任何节点——<b>没有环</b>，也就无所谓入口，画面上没有紫色弧线。') +
         '本题比"判断有没有环"难一层：不但要确认有环，还要报出入环口的下标 entry。',
       do: draw({ptr: [], vars: {entry: '-1', slow: '—', fast: '—'}})});
@@ -222,35 +222,35 @@ LC.register({
     meet = slow;
     p = N ? 'n0' : null;
     F.push({hl: [7,8], ok: 7, tag: '相遇！', cls: 't-orange',
-      msg: '<code>if slow is fast</code> 成立：slow 和 fast 在节点 <b>' + name(meet) + '</b>（第 ' + idxOf(meet) + ' 个）相遇 → <b>确定有环</b>！代码立刻改角色：这个节点改名 <b>meet</b> 留守原地，另派一个新指针 <b>p 回到开头 head</b>（绿名牌已跳回最左）。特别注意：相遇点一般<b>不是</b>入环口——fast 是在环里绕圈追上 slow 的，撞在哪取决于圈长，所以还差一个阶段二来找真入口。',
+      msg: '<code>if slow is fast</code> 成立：slow 和 fast 在节点 <b>' + name(meet) + '</b>（下标 ' + idxOf(meet) + '）相遇 → <b>确定有环</b>！代码立刻改角色：这个节点改名 <b>meet</b> 留守原地，另派一个新指针 <b>p 回到开头 head</b>（绿名牌已跳回最左）。特别注意：相遇点一般<b>不是</b>入环口——fast 是在环里绕圈追上 slow 的，撞在哪取决于圈长，所以还差一个阶段二来找真入口。',
       do: draw({ptr: ptrPM(), st: {[meet]:'target'}, vars: varsPM()})});
 
     guard = 0;
     while(p !== meet && guard++ < N + 10){
       F.push({hl: [9], no: 9, tag: '阶段二·找入口', cls: 't-green',
-        msg: '阶段二 <code>while p is not meet</code> 检查：p 在 ' + name(p) + '（第 ' + idxOf(p) + ' 个），meet 在 ' + name(meet) + '（第 ' + idxOf(meet) + ' 个）——还不是同一个节点 → <b>两人各走一步</b>。为什么这样必在入口会合？设头到入口 a 步、入口到相遇点 b 步、圈长 c，能推出 p 从头走 a 步、meet 从相遇点走 (c−b) 加若干自动抵消的整圈也正好 a 步——步调一致，入口见。',
+        msg: '阶段二 <code>while p is not meet</code> 检查：p 在 ' + name(p) + '（下标 ' + idxOf(p) + '），meet 在 ' + name(meet) + '（下标 ' + idxOf(meet) + '）——还不是同一个节点 → <b>两人各走一步</b>。为什么这样必在入口会合？设头到入口 a 步、入口到相遇点 b 步、圈长 c，能推出 p 从头走 a 步、meet 从相遇点走 (c−b) 加若干自动抵消的整圈也正好 a 步——步调一致，入口见。',
         do: draw({ptr: ptrPM(), st: {[p]:'active', [meet]:'target'}, vars: varsPM()})});
       p = nx(p);
       F.push({hl: [10], tag: '阶段二·找入口', cls: 't-green',
-        msg: 'p 迈 1 步：到 <b>' + name(p) + '</b>（第 ' + idxOf(p) + ' 个，绿名牌前移）。p 沿着前半段（进环后沿环）匀速前进、只出不回——它要走的总路程 a 步是定数，走完必然到达入口。',
+        msg: 'p 迈 1 步：到 <b>' + name(p) + '</b>（下标 ' + idxOf(p) + '，绿名牌前移）。p 沿着前半段（进环后沿环）匀速前进、只出不回——它要走的总路程 a 步是定数，走完必然到达入口。',
         do: draw({ptr: ptrPM(), st: {[p]:'active', [meet]:'target'}, vars: varsPM()})});
       meet = nx(meet);
       F.push({hl: [11], tag: '阶段二·找入口', cls: 't-green',
-        msg: 'meet 也迈 1 步：到 <b>' + name(meet) + '</b>（第 ' + idxOf(meet) + ' 个）——它被关在环里绕圈，出不去。两针始终同步各走 1 步、谁也不多走，这样才能在入口恰好碰头。',
+        msg: 'meet 也迈 1 步：到 <b>' + name(meet) + '</b>（下标 ' + idxOf(meet) + '）——它被关在环里绕圈，出不去。两针始终同步各走 1 步、谁也不多走，这样才能在入口恰好碰头。',
         do: draw({ptr: ptrPM(), st: {[p]:'active', [meet]:'target'}, vars: varsPM()})});
     }
 
     F.push({hl: [9], ok: 9, tag: '再次相遇', cls: 't-green',
-      msg: '<code>while p is not meet</code> 条件不成立：p（第 ' + idxOf(p) + ' 个）和 meet（第 ' + idxOf(meet) + ' 个）站上了<b>同一个节点</b>——按数学保证，<b>这里就是入环口</b>（画面染成金色）！道理：设头到入口 a 步、入口到相遇点 b 步、圈长 c，fast 追上 slow 时恰好多绕了 k 整圈，解出 <b>a = (k−1)·c + (c−b)</b>——p 从头走 a 步到入口，meet 从相遇点走 (c−b) 步加上自动抵消的整圈也正好 a 步，两针同步落地。',
+      msg: '<code>while p is not meet</code> 条件不成立：p（下标 ' + idxOf(p) + '）和 meet（下标 ' + idxOf(meet) + '）站上了<b>同一个节点</b>——按数学保证，<b>这里就是入环口</b>（画面染成金色）！道理：设头到入口 a 步、入口到相遇点 b 步、圈长 c，fast 追上 slow 时恰好多绕了 k 整圈，解出 <b>a = (k−1)·c + (c−b)</b>——p 从头走 a 步到入口，meet 从相遇点走 (c−b) 步加上自动抵消的整圈也正好 a 步，两针同步落地。',
       do: draw({ptr: ptrPM(), st: {[p]:'target'}, vars: varsPM()})});
 
     entry = idxOf(p);
     F.push({hl: [12], tag: '记下入口', cls: 't-orange',
-      msg: '<code>return p</code>：阶段二再相遇，p 停下的地方就是<b>入环口</b>——第 ' + idxOf(p) + ' 个节点（值 ' + vals[entry] + '）。力扣要求返回<b>节点本身</b>，页面用它的下标展示。画面上紫底节点就是它——任务完成，只差把它交回去。',
+      msg: '<code>return p</code>：阶段二再相遇，p 停下的地方就是<b>入环口</b>——下标 ' + idxOf(p) + '节点（值 ' + vals[entry] + '）。力扣要求返回<b>节点本身</b>，页面用它的下标展示。画面上紫底节点就是它——任务完成，只差把它交回去。',
       do: draw({ptr: ptrPM(), st: {[p]:'target'}, vars: varsPM()})});
 
     F.push({hl: [12], tag: '返回', cls: 't-dark',
-      msg: '<code>return p</code> ✨ 力扣要求返回<b>入环节点本身</b>，页面用它的下标展示：入环口是第 ' + entry + ' 个节点（值 ' + vals[entry] + '）。复盘：阶段一快慢指针只负责"证明有环"，阶段二"一个回头、同步走"负责定位入口——两段配合，时间 O(n)、空间 O(1)，全程没动用一个哈希表。',
+      msg: '<code>return p</code> ✨ 力扣要求返回<b>入环节点本身</b>，页面用它的下标展示：入环口是下标为 ' + entry + ' 的节点（值 ' + vals[entry] + '）。复盘：阶段一快慢指针只负责"证明有环"，阶段二"一个回头、同步走"负责定位入口——两段配合，时间 O(n)、空间 O(1)，全程没动用一个哈希表。',
       do: draw({ptr: ptrPM(), st: {[p]:'target'}, vars: varsPM(), res: entry})});
 
     return F;
