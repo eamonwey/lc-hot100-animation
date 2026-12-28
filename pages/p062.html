@@ -97,9 +97,9 @@ LC.register({
      explain:'两轮走完:L=0,R=2 → mid=1,nums[1]=7 < 8,left=2;L=2,R=2 → mid=2,nums[2]=10 > 8,right=1。此时 left=2 > right=1,区间缩空 → <b>return left = 2</b>:8 应插在下标 2(夹在 7 和 10 之间)。注意不是 -1——本题找不到也要报插入点,而 left 正好停在第一个 ≥ 8 的数(10)前面,插进去数组照样有序。',
      jumpTo:24},
     {q:'没找到时,不变式保证循环结束的瞬间 left 停在哪个位置?',
-     options:['最后一个 < target 的数上','第一个 ≥ target 的数前面——left 左边全 < target、right 右边全 > target,交叉而过的瞬间 left 恰好被顶到插入点','数组的末尾+1,永远'],
+     options:['最后一个 < target 的数上','left 就是插入下标，指向第一个大于目标的元素；如果没有这样的元素，left 等于数组长度。','数组的末尾+1,永远'],
      answer:1,
-     explain:'全程不变式:left 左侧的数都是被「太小」淘汰的、一律 < target;right 右侧都是被「太大」淘汰的、一律 > target。区间缩空意味着 left 与 right 交叉而过——left 右边紧挨着的就是第一个 ≥ target 的数。选「最后一个 < target」的人记住的是 right−1(或说 left−1)的语义,而插入点要的是「第一个能容纳 target 的位置」,两者恰差一格。',
+     explain:'目标不存在时，循环结束有 left = right + 1。下标小于 left 的元素都比目标小，从 left 起的元素都比目标大。比如 [1,3,5] 插入 4 时，left=2、right=1。',
      jumpTo:23},
   ],
 

@@ -96,16 +96,16 @@ LC.register({
      answer:1,
      explain:'dp 的状态定义是"前缀整体可拆":判断 dp[i] 时要把某个词 w 垫在末尾,再要求挖掉 w 后剩下的前缀 dp[i−len(w)] 也整体可拆——两头都是"整体",递推才接得上。选项 A 太弱("存在一段"不需要 DP,一次扫描就够);选项 C 方向反了,dp 表里存的全是"往前看"的前缀信息,没有后缀。'
      ,jumpTo:1},
-    {q:'s = "aabb",词典 ["a","aa","bb"]。哪些 dp 格能点亮?',
+    {q:'s = "aabb"，词典为 ["a","aa","bb"]。除初始的 dp[0] 外，哪些 dp 格能点亮？',
      options:['dp[1]、dp[2]、dp[3]、dp[4] 全亮','dp[1]、dp[2]、dp[4] 亮,dp[3] 不亮','只有 dp[2] 和 dp[4] 亮','dp[4] 亮,其余全不亮'],
      answer:1,
-     explain:'逐格推:dp[1]:"a" 命中 ✓;dp[2]:"aa" 命中(或 "a"+dp[1])✓;dp[3] 的前缀 "aab":拿 "a" 收尾→末段 "b" 对不上;拿 "aa" 收尾→末段 "ab" 对不上;拿 "bb" 收尾→末段 "ab"≠"bb"——全失败,False;dp[4] 的前缀 "aabb":拿 "bb" 收尾→s[2:4]="bb" 对上了,且 dp[2]=True → True。注意 dp[3] 就是拆不出 "aab",中间"卡一下"完全不影响整串答案 dp[4]=True。'
-     ,jumpTo:15},
+     explain:'逐格推:dp[1]:"a" 命中 ✓;dp[2]:"aa" 命中(或 "a"+dp[1])✓;dp[3] 的前缀 "aab":拿 "a" 收尾→末段 "b" 对不上;拿 "aa" 收尾→末段 "ab" 对不上;拿 "bb" 收尾→末段 "ab"≠"bb"——全失败,False;dp[4] 的前缀 "aabb":拿 "bb" 收尾→s[2:4]="bb" 对上了,且 dp[2]=True → True。注意 dp[3] 就是拆不出 "aab",中间"卡一下"完全不影响整串答案 dp[4]=True。',
+     jumpTo:15},
     {q:'"catsandog"(词典 cats, dog, sand, and, cat)返回 False,直接原因是?',
      options:['词典里有词(sand、and)没被用上,说明词典给错了','dp[9] 收尾试遍所有候选:"dog" 卡在 dp[6]=False,sand/and 末尾对不上 "og"——一个能收尾的词都找不到','dp 表里出现了 False 格子,程序一见到 False 就提前返回 False'],
      answer:1,
-     explain:'点亮过的只有 dp[3](cat)、dp[4](cats)、dp[7](sand / and):到 dp[9] 时,"dog" 想收尾但剩下的前缀 "catsan" 是 dp[6]=False;"sand"/"and" 的长度对不上末段 "og"。所有"最后一个词"候选全灭 → dp[9] 定格 False。选项 C 混淆了概念:中间格子是 False 没关系,只看最终的 dp[n];选项 A 更不成立——词典本来就不要求用完(比如 s="ab"、词典 ["a","ab","b"],"b" 没用上照样 True)。'
-     ,jumpTo:19},
+     explain:'除 dp[0] 外，能点亮的是 dp[3]、dp[4]、dp[7]。要用 dog 收尾，前缀 catsan 也必须能拆分，但 dp[6] 为 False。其余单词与结尾不匹配，因此 dp[9] 为 False。',
+     jumpTo:19},
   ],
 
   steps(input){

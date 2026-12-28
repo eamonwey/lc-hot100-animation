@@ -11,7 +11,7 @@
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
 <script src="../assets/viz.js?v=20261228-frames"></script>
-<script src="../assets/engine.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-quiz"></script>
 <script>
 LC.register({
   order: 75, num: 295, title: '数据流的中位数', diff: '困难', cat: '堆',
@@ -151,7 +151,7 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
      options:['因为二分每次要多比几次,累积起来就是 O(n)','因为 insert 要把插入点后面的元素整体右移一格,最坏挪 O(n) 个——二分省下的比较时间全赔在挪位上','因为数组要经常扩容,扩容是 O(n)'],
      answer:1,
      explain:'有序数组版的两步是"二分定位 + insert 挪位"。二分定位确实只要 O(log n),但 Python 的 list.insert(以及手写挪位)要把插入点后面的元素一个个后移,最坏 O(n)——数据流按顺序涌入、总往头部插时最惨。n 个数流进来总代价 O(n²);对顶堆 addNum 全程只有 O(log n) 的堆操作,findMedian 两边都是 O(1)。这就是"易读版"要给对顶堆让位的原因。',
-     jumpTo:23},
+     solution:1, jumpTo:13},
   ],
 
   steps(input){

@@ -11,7 +11,7 @@
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
 <script src="../assets/viz.js?v=20261228-frames"></script>
-<script src="../assets/engine.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-quiz"></script>
 <script>
 LC.register({
   order: 99, num: 287, title: '寻找重复数', diff: '中等', cat: '技巧',
@@ -105,8 +105,8 @@ LC.register({
     {q:'解法二(值域二分 + 计数)里,cnt ≤ mid 时凭什么敢把左半 [lo, mid] 整个砍掉?',
      options:['cnt ≤ mid 说明 ≤ mid 的每个值都恰好出现一次,重复数自然在右边——直接读出来就行','反证 + 鸽笼:若重复数 d ≤ mid,> mid 的数(至少 n+1−mid 个)只能挤进 mid+1 ~ n 共 n−mid 种值,人数比笼子多,右边必再冒出一个重复——与"只有一个重复数"矛盾;所以 d 在右边。两个方向其实都靠鸽笼','因为数组在左半段是有序的,扫一眼没发现重复'],
      answer:1,
-     explain:'注意 cnt ≤ mid 本身推不出"≤ mid 的值互不重复"——4 个数挤 3 种值也可以只重一个。真正干活的是反证:假设重复数 d ≤ mid,那 > mid 的值只剩 n−mid 种笼子,却要住进至少 n+1−mid 个数(共 n+1 个数、≤ mid 的至多 mid 个)——超员必重,右边冒出第二个重复,与题目"只有一个重复数"打架,假设崩塌。cnt > mid 时则正向用鸽笼(超员必重 ⇒ 重复在左)。方向对称、砍哪半都不丢答案,二分才能收敛到重复数。',
-     jumpTo:1},
+     explain:'共有 n+1 个数。如果不超过 mid 的数最多有 mid 个，右侧至少有 n+1−mid 个数，却只有 n−mid 种取值。由鸽巢原理，右侧一定有重复数。题目只允许一种重复值，因此可以排除左半段。',
+     solution:1, jumpTo:16},
     {q:'为什么"圈入口"恰好就是重复数?',
      options:['入口站有两条箭头指进来(尾巴尽头一条、圈内绕回一条)——某站被指两次 ⇔ 它作为值在数组里出现两次,这正是重复数的定义','因为重复数在数组里数值最大,绕圈总会先经过它','因为 slow 和 fast 在入口交换过数值'],
      answer:0,

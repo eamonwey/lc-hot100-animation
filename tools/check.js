@@ -247,6 +247,9 @@ for(const f of files){
       if(!q.q || !String(q.q).trim()) errs.push('quiz[' + qi + '] 题干为空');
       if(!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) errs.push('quiz[' + qi + '] 选项数须 2~6');
       else if(!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) errs.push('quiz[' + qi + '] answer 越界');
+      if(Array.isArray(q.options) && new Set(q.options.map(o => String(o).trim())).size !== q.options.length) errs.push('quiz[' + qi + '] 选项重复');
+      if(q.solution != null && !(q.solution === 0 || (q.solution === 1 && cfg.alt))) errs.push('quiz[' + qi + '] 目标解法不存在');
+      if(q.q?.includes('解法二') && q.jumpTo && q.solution !== 1) errs.push('quiz[' + qi + '] 应回看解法二');
       if(!q.explain || !String(q.explain).trim()) errs.push('quiz[' + qi + '] 缺 explain(答完要讲明白)');
       if(q.jumpTo != null && !(Number.isInteger(q.jumpTo) && q.jumpTo >= 1)) errs.push('quiz[' + qi + '] jumpTo 须为 ≥1 的步号');
     });
@@ -290,8 +293,9 @@ for(const f of files){
           if(fr.no != null && !(fr.no >= 1 && fr.no <= nLines)) throw new Error('第 ' + (i+1) + ' 步 no 行号越界');
         });
         // 小测 jumpTo 须落在该解法的步数范围内
-        if(si === 0 && Array.isArray(cfg.quiz)){
+        if(Array.isArray(cfg.quiz)){
           cfg.quiz.forEach((q, qi) => {
+            if((q.solution ?? 0) !== si) return;
             if(q.jumpTo != null && (!Number.isInteger(q.jumpTo) || q.jumpTo < 1 || q.jumpTo > frames.length))
               errs.push('quiz[' + qi + '] jumpTo=' + q.jumpTo + ' 超出范围(1~' + frames.length + ')');
           });

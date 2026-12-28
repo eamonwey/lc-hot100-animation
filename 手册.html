@@ -1426,7 +1426,7 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
             else:
                 cur += ch                  # 普通字母直接接上
         return cur
-</pre><p class="cx">时间上界 O(n·M + n)（含字符串复制，M 为输出长度）　·　空间 O(n + M)</p><p class="lnk"><a href="pages/p070.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/decode-string/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P071 · LC739</span> 每日温度 <span class="df d2">中等</span></h3><p class="ap">解法: 单调栈存下标，等更热的来收割</p><p class="idea">💡 单调栈存"还在等更热天"的下标：更热的天一来，就把栈里所有比它冷的天一次结清（ans[j] = i − j），然后自己进栈继续等。每个下标进栈一次、出栈一次，总共 O(n)。</p><pre class="code">class Solution:
+</pre><p class="cx">时间上界 O(n·M + n)（含字符串复制，M 为输出长度）　·　空间 O(n + M)</p><p class="lnk"><a href="pages/p070.html">🎬 动画题解</a> · <a href="https://leetcode.cn/problems/decode-string/" target="_blank">力扣原题 ↗</a></p></section><section class="card d2"><h3><span class="pn">P071 · LC739</span> 每日温度 <span class="df d2">中等</span></h3><p class="ap">解法: 单调栈存下标，等更热的来收割</p><p class="idea">💡 单调栈存"还在等更热天"的下标：更热的天一来，就把栈里所有比它冷的天一次结清（ans[j] = i − j），然后自己进栈继续等。每个下标进栈一次、至多出栈一次，总共 O(n)。</p><pre class="code">class Solution:
     def dailyTemperatures(self, temperatures):
         n = len(temperatures)
         ans = [0] * n                # 默认 0: 后面没有更热的天

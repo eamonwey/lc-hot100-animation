@@ -11,7 +11,7 @@
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
 <script src="../assets/viz.js?v=20261228-frames"></script>
-<script src="../assets/engine.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-quiz"></script>
 <script>
 LC.register({
   order: 44, num: 199, title: '二叉树的右视图', diff: '中等', cat: '二叉树',
@@ -117,7 +117,7 @@ class Solution:
      options:['因为递归每层只会访问一个节点','因为先右后左的顺序保证同一深度右边的永远先到:若这个深度还没记过,当前节点就是第一个到的,之后到的一律在它左边','因为 ans 每次会重新排序'],
      answer:1,
      explain:'根→右→左让"右边优先"在所有深度同时成立:任何时刻,深度 d 若还没被记过(len(ans) == depth),当前节点就是 d 层第一个被访问的,而它右边不可能还有同层的人——它就是最右的。len(ans) 恰好等于"下一个待首访的深度",记了 d 才可能轮到 d+1,所以 ans 天然从上到下有序;换成根→左→右,记出来的就是左视图了。',
-     jumpTo:8},
+     solution:1, jumpTo:7},
   ],
 
   steps(input){

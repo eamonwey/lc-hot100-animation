@@ -366,7 +366,7 @@ function boot(){
 
   (cfg.presets || []).forEach((p, i) => {
     const b = document.createElement('button');
-    b.className = 'preset' + (i === 0 ? ' active' : '');
+    b.className = 'preset' + (deepEq(p.values, defaultInput()) ? ' active' : '');
     b.textContent = p.label;
     b.addEventListener('click', () => {
       customRow.querySelectorAll('.preset').forEach(x => x.classList.remove('active'));
@@ -596,7 +596,7 @@ function boot(){
       else if(f.type === 'json' || f.type === 'randlist' || f.type === 'strlist') el.value = JSON.stringify(f.def);
       else el.value = joinVal(f.def);
     }
-    customRow.querySelectorAll('.preset').forEach((x, i) => x.classList.toggle('active', i === 0));
+    customRow.querySelectorAll('.preset').forEach((x, i) => x.classList.toggle('active', deepEq(cfg.presets[i].values, defaultInput())));
   }
   btnReset.addEventListener('click', () => { resetToDefaults(); apply(); });
 
@@ -716,6 +716,8 @@ function boot(){
     box.innerHTML = '';
     let got = 0;
     qs.forEach((q, qi) => {
+      const solution = q.solution ?? 0;
+      const label = SOLS.length > 1 ? (solution === 1 ? '解法二' : '解法一') : '';
       const qcard = document.createElement('div');
       qcard.className = 'quizcard';
       qcard.innerHTML = '<div class="qq">' + (qi + 1) + '. ' + q.q + '</div>';
@@ -744,13 +746,16 @@ function boot(){
           const ex = document.createElement('div');
           ex.className = 'qexplain ' + (ok ? 'ok' : 'no');
           ex.innerHTML = (ok ? '✅ 答对了! ' : '❌ 不对哦. ') + (q.explain || '') +
-            (q.jumpTo && !ok ? ' <button class="btn btn-mini qjump">跳到第 ' + q.jumpTo + ' 步重看</button>' : '');
+            (q.jumpTo && !ok ? ' <button class="btn btn-mini qjump">切换到默认示例，重看' + label + '第 ' + q.jumpTo + ' 步</button>' : '');
           qcard.appendChild(ex);
           if(ok){ got++; toast('小测 ' + got + '/' + qs.length + ' ✅'); }
           const jb = ex.querySelector('.qjump');
           if(jb) jb.addEventListener('click', () => {
-            if(curIdx !== 0) switchSol(0);   // 小测步号以主解法为准
-            goTo(q.jumpTo - 1);
+            // 步号对应指定解法的默认输入，自定义输入的执行路径可能不同。
+            resetToDefaults();
+            if(curIdx !== solution) switchSol(solution);
+            else apply();
+            if(frames.length) goTo(q.jumpTo - 1);
             document.querySelector('.stagecol').scrollIntoView({behavior: 'smooth'});
           });
         });

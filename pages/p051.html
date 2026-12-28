@@ -11,7 +11,7 @@
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
 <script src="../assets/viz.js?v=20261228-frames"></script>
-<script src="../assets/engine.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-quiz"></script>
 <script>
 LC.register({
   order: 51, num: 994, title: '腐烂的橘子', diff: '中等', cat: '图论',
@@ -137,7 +137,7 @@ class Solution:
      options:['纯粹为了少写一层循环','边扫边改会让本轮刚烂的橘子立刻继续传染邻居——1 分钟里偷跑连锁反应,把好几轮压成一轮,分钟数会偏小','因为网格数组不支持边遍历边修改'],
      answer:1,
      explain:'这一分钟的传染依据必须是「上一分钟结束时的网格状态」。边扫边改,新烂的橘子(值已变 2)马上就能感染自己的邻居,一轮 BFS 的量被压进一分钟,比如经典例会从 4 分钟算成 2 分钟。先全员记账、再统一兑现,保证一轮只向外洇一格。代价是每分钟整格重扫,复杂度 O(mn·t),比 BFS 版 O(mn) 贵,但零数据结构、代码就是题面直译。',
-     jumpTo:31},
+     solution:1, jumpTo:16},
   ],
 
   steps(input){

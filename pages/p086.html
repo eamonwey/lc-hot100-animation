@@ -11,7 +11,7 @@
 <script src="../assets/problems.js"></script>
 <script src="../assets/progress.js"></script>
 <script src="../assets/viz.js?v=20261228-frames"></script>
-<script src="../assets/engine.js?v=20261228-frames"></script>
+<script src="../assets/engine.js?v=20261228-quiz"></script>
 <script>
 LC.register({
   order: 86, num: 300, title: '最长递增子序列', diff: '中等', cat: '动态规划',
@@ -101,7 +101,7 @@ LC.register({
      options:['因为每来一个新数,程序都先把 tails 重新排序一遍','这是归纳出的不变式:追加时 x 比所有结尾都大、放末尾仍有序;替换发生在"第一个 ≥ x"的位置,左邻 < x ≤ 原值,换上 x 后照样有序','它并不保证升序,只是大部分输入下碰巧有序'],
      answer:1,
      explain:'数学归纳:空表天然有序。①追加分支只在 x 大于一切结尾时发生,放到末尾不破坏有序;②替换分支里,lo 是二分找到的第一个 ≥ x 的位置,必有 tails[lo−1] < x ≤ tails[lo],把 tails[lo] 换成更小的 x 后,与左右邻居依然满足有序。两种动作都不破坏升序 → 不变式恒成立。正因如此,"找第一个 ≥ x"的二分才合法、O(n log n) 才成立;若像选项 A 每轮重排,复杂度直接退化,方案就没意义了。',
-     jumpTo:22},
+     solution:1, jumpTo:8},
   ],
 
   steps(input){
