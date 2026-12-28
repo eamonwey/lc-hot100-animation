@@ -18,7 +18,7 @@ LC.register({
   method: 'jump',
 
   lede: '题目：从下标 0 出发，每次最多往右跳 <span class="var i">nums[i]</span> 格，求<b>跳到最后一格的最少次数</b>（题目保证一定能到）。' +
-        '把整个跳跃想成<b>分层</b>：第 0 层只有起点；第 k 层 = 恰好跳 k 步能到的格子。' +
+        '把整个跳跃想成<b>分层</b>：第 0 层只有起点；第 k 层 = 最少跳 k 步才能到达的格子。' +
         '<span class="var r">cur_end</span> 是"当前层的右边界"，<span class="var g">farthest</span> 是扫这一层时发现的"下一层能到多远"——' +
         '扫到 <span class="var r">cur_end</span> 就被迫再跳一步（jumps+1），边界整体推进。层数就是答案。',
 
@@ -139,23 +139,23 @@ LC.register({
     const draw = (o) => (v) => {
       v.arr('nums', nums, {
         label:'数组 <code>nums</code>　·　值 = 从这格最多能跳几格',
-        states:o.st, markers:o.marks.concat(n > 0 ? [{name:'i', idx:o.iIdx, cls:'mi', text:'▲ i'}] : [])
+        states:o.st, markers:o.marks.concat(o.iIdx != null ? [{name:'i', idx:o.iIdx, cls:'mi', text:'▲ i'}] : [])
       });
       v.vars('vars', o.vars, {label:'变量', hl:o.hl || []});
       if(o.res !== undefined) v.result(o.res, {label:'最少跳跃次数'});
     };
     const snap = (extra) => Object.assign({
-      st:col(), marks:mk(), iIdx:Math.min(curEnd, n - 1),
+      st:col(), marks:mk(), iIdx:null,
       vars:{jumps:jumps, cur_end:curEnd, farthest:farthest}, hl:[]
     }, extra);
 
     F.push({hl:[1,2,3,4,5], tag:'初始化', cls:'t-grey',
-      msg:'把跳跃想成<b>分层（BFS 思路）</b>：第 0 层只有起点；第 k 层 = 恰好跳 k 步能到的所有格子——<b>终点在第几层，答案就是几</b>。手里只记两个数：<code>cur_end</code>＝当前层<b>右边界</b>（蓝牌，扫到它说明这一层看完了），<code>farthest</code>＝扫的过程中一路打探到的<b>下一层最远边界</b>（绿牌）。初始都站在第 0 格，jumps = 0。',
+      msg:'把跳跃想成<b>分层（BFS 思路）</b>：第 0 层只有起点；第 k 层包含最少需要跳 k 步才能到达的格子——<b>终点在第几层，答案就是几</b>。手里只记两个数：<code>cur_end</code>＝当前层<b>右边界</b>（蓝牌，扫到它说明这一层看完了），<code>farthest</code>＝扫的过程中一路打探到的<b>下一层最远边界</b>（绿牌）。初始都站在第 0 格，jumps = 0。',
       do: draw(snap())});
 
     F.push({hl:[6], tag:'开扫', cls:'t-blue',
-      msg:'<code>i</code> 只扫到 <b>n − 2 = ' + (n - 2) + '</b>，最后一格故意不看：扫到倒数第二格为止时，边界必然已盖住终点（题目保证可达）；若把终点也扫进去，站在终点上还会被"到层尽头"的判断逼着再多跳一步，凭空多算。少扫一格正好掐掉这个尾巴。',
-      do: draw(snap({iIdx:0}))});
+      msg:n === 1 ? '起点就是终点，range(0) 为空，无需起跳。' : '<code>i</code> 只扫到 <b>n − 2 = ' + (n - 2) + '</b>，最后一格故意不看：扫到倒数第二格为止时，边界必然已盖住终点（题目保证可达）；如果终点恰好等于当前层的右边界，继续处理终点会再多跳一步，凭空多算。少扫一格正好掐掉这个尾巴。',
+      do: draw(snap({iIdx:n > 1 ? 0 : null}))});
 
     for(let i = 0; i < n - 1; i++){
       const reach = i + nums[i];
@@ -163,7 +163,7 @@ LC.register({
       farthest = Math.max(farthest, reach);
       F.push({hl:[6,7], tag:'更新 farthest', cls:'t-ink',
         msg:'站在第 <b>' + i + '</b> 格（值 ' + nums[i] + '）：从这最远能蹦到 <code>i + nums[i] = ' + i + ' + ' + nums[i] + ' = ' + reach + '</code>，与旧值取大 → <code>farthest = max(' + oldFar + ', ' + reach + ') = ' + farthest + '</code>' +
-            (farthest > oldFar ? '——下一层的地盘又往外拓了（绿牌 ▲ farthest 右移）。' : '——同层伙伴已经探到这么远，这格没贡献新边界。') +
+            (farthest > oldFar ? (farthest >= n ? '。数值超出数组，绿牌停在末格。' : '。绿牌 ▲ farthest 右移。') : '——同层伙伴已经探到这么远，这格没贡献新边界。') +
             '注意 farthest 只是"侦察兵"：先记下不急着用，等走到层边界才兑现成新地盘。',
         do: draw(snap({iIdx:i, hl:['farthest']}))});
 
@@ -171,7 +171,7 @@ LC.register({
       F.push({hl:[8], ok: atEdge ? 8 : undefined, no: atEdge ? undefined : 8,
         tag:'到层尽头了吗', cls: atEdge ? 't-green' : 't-red',
         msg: atEdge
-          ? '<code>i == cur_end</code>（' + i + ' == ' + curEnd + '）→ 走到当前层<b>右边界</b>：第 ' + curLayer + ' 层的格子全部看完，想再往右<b>必须跳一步</b>。为什么拖到 cur_end 才结算也不漏最优？同层内早跳晚跳都一样——不管从这层哪个格子起跳，探到的新地盘最后都会被 farthest 收录；先扫完整层再跳，用的信息最全，一步就能继承最远值。'
+          ? '<code>i == cur_end</code>（' + i + ' == ' + curEnd + '）→ 走到当前层<b>右边界</b>：第 ' + curLayer + ' 层的格子全部看完，想再往右<b>必须跳一步</b>。为什么拖到 cur_end 才结算也不漏最优？同层的格子能跳到的位置可能不同。扫完整层后，farthest 才汇总了所有起跳位置的最远落点；先扫完整层再跳，用的信息最全，一步就能继承最远值。'
           : '<code>i == cur_end</code>？' + i + ' ≠ ' + curEnd + ' → 还在当前层（蓝框）地盘里，<b>能不跳就不跳</b>：继续借用这一层的观察能力把 farthest 探得更远，将来那一步才跳得值。结算时机未到，jumps 不动。',
         do: draw(snap({iIdx:i}))});
 
@@ -187,18 +187,18 @@ LC.register({
         for(let t = from; t <= to; t++) layerOf[t] = curLayer;
         F.push({hl:[10], tag:'边界推进', cls:'t-blue',
           msg:'<code>cur_end = farthest = ' + curEnd + '</code>：蓝牌 ▲ cur_end 跳到新边界，第 <b>' + curLayer + '</b> 层 = 格子 ' + from + '..' + to +
-              '，一格不多地整体染色；旧层变成绿色（done），层数永远定死不再回头。接下来在新地盘里继续侦察下一层——<b>每结算完一层 jumps 就 +1，层数即步数</b>。',
+              (curEnd >= n ? '。实际边界超过末格，蓝牌只画到末格。' : '。') + (curEnd >= n-1 ? '终点已被覆盖，后续无需再增加跳数。' : '接下来扫描新一层。'),
           do: draw(snap({iIdx:i, hl:['cur_end']}))});
       }
     }
 
     F.push({hl:[6], no:6, tag:'扫描结束', cls:'t-red',
-      msg:'<code>i</code> 走完 n − 2 = ' + (n - 2) + '，for 收工。此时 <code>cur_end = ' + Math.min(curEnd, n - 1) + ' ≥ n − 1</code>：最后一层的边界已盖住终点，说明终点正好落在第 ' + jumps + ' 层里——层数就藏在 jumps 中。',
-      do: draw(snap({iIdx:Math.min(curEnd, n - 1)}))});
+      msg:(n === 1 ? '只有一个格子，循环没有执行。' : '最后扫描的下标为 ' + (n - 2) + '。') + '<code>cur_end = ' + curEnd + ' ≥ n − 1 = ' + (n - 1) + '</code>，终点在第 ' + jumps + ' 层。',
+      do: draw(snap({iIdx:n > 1 ? n - 2 : null}))});
 
     F.push({hl:[11], tag:'返回', cls:'t-dark',
-      msg:'<code>return jumps = ' + jumps + '</code> 🎉 为什么层数就是<b>最少</b>步数？第 k 层 = "少于 k 步绝对到不了"的格子集合，终点在第 ' + jumps + ' 层说明下限是 ' + jumps + '；而贪心每层都把 farthest 推到最远、层层首尾相接，' + jumps + ' 步又一定够——下限即答案。一趟 O(n)，只记三个变量，空间 O(1)。',
-      do: draw(snap({iIdx:Math.min(curEnd, n - 1), res:jumps}))});
+      msg:'<code>return jumps = ' + jumps + '</code> 🎉 为什么层数就是<b>最少</b>步数？第 k 层是用 k 步首次能到达的格子集合，终点在第 ' + jumps + ' 层说明下限是 ' + jumps + '；而贪心每层都把 farthest 推到最远、层层首尾相接，' + jumps + ' 步又一定够——下限即答案。一趟 O(n)，只记三个变量，空间 O(1)。',
+      do: draw(snap({res:jumps}))});
 
     return F;
   }

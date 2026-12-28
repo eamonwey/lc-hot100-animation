@@ -294,7 +294,7 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
     });
 
     F.push({hl:[24], tag:'全部操作完成', cls:'t-dark',
-      msg:'操作序列跑完，输出 <b>' + LCesc(outTxt()) + '</b>，和 LeetCode 期望一致。复盘：每次 addNum 至多 3 次堆操作（O(log n)），每次 findMedian 只读堆顶（O(1)）——中位数永远守在 lo/hi 的接缝上，这就是对顶堆的全部秘密。',
+      msg:'操作序列跑完，输出 <b>' + LCesc(outTxt()) + '</b>，和 LeetCode 期望一致。复盘：每次 addNum 先入堆一次，再从 lo 弹出并压入 hi，必要时反向移动一个数，共 3 或 5 次堆操作（O(log n)），每次 findMedian 只读堆顶（O(1)）——中位数永远守在 lo/hi 的接缝上，这就是对顶堆的全部秘密。',
       do: draw(snap({lo:loView(), hi:hiView(), res:out.slice(), hlv:['out']}))});
 
     return F;

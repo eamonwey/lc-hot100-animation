@@ -165,7 +165,7 @@ LC.register({
                     vars:{l:l, r:r, 'h[l]':h[l], 'h[r]':h[r], area:area, best:best}, hlV:['best']})});
       } else {
         F.push({hl:[7], tag:'记录', cls:'t-grey',
-          msg:'<code>area = ' + area + '</code>，没超过纪录 <code>best = ' + best + '</code>，纪录保持不变。这对组合白试了吗？没有——夹逼保证所有"可能最优"的组合都会被算到，max 逐对过目、不动声色，最后留下的就是全局最大。',
+          msg:'<code>area = ' + area + '</code>，没超过纪录 <code>best = ' + best + '</code>，纪录保持不变。这对组合白试了吗？没有——保留短板再缩小宽度也不会超过当前水量，所以可以排除这些组合。',
           do: draw({states:stAt(l, r), marks:mk(l, r),
                     fill:{from:l, to:r, h:Math.min(h[l], h[r])},
                     vars:{l:l, r:r, 'h[l]':h[l], 'h[r]':h[r], area:area, best:best}})});
@@ -173,13 +173,13 @@ LC.register({
 
       if(h[l] < h[r]){
         F.push({hl:[8,9], ok:8, tag:'挪左板', cls:'t-orange',
-          msg:'左板 <code>h[l] = ' + h[l] + '</code> 比右板 <code>' + h[r] + '</code> 矮，水面由它封顶。反着想：若<b>留着矮板去挪高板</b>，宽度变小、水面还是被同一个 ' + h[l] + ' 封顶（搭档再高也没用），水量必然小于刚才的 ' + area + '——这一整排组合当场淘汰。所以放心挪走 l（l 右移一格），去给矮板找个更高的接班人。',
+          msg:'移动前，左板 <code>h[l] = ' + h[l] + '</code> 比右板 <code>' + h[r] + '</code> 矮，水面由它封顶。反着想：若<b>留着矮板去挪高板</b>，宽度变小、水面还是被同一个 ' + h[l] + ' 封顶（搭档再高也没用），水量不会超过刚才的 ' + area + '——这一整排组合当场淘汰。画面中 l 已从 ' + l + ' 右移到 ' + (l+1) + '。',
           do: draw({states:stAt(l + 1, r, 'l'), marks:mk(l + 1, r),
                     vars:{l:l + 1, r:r, 'h[l]':h[l + 1], 'h[r]':h[r], best:best}})});
         l++;
       } else {
         F.push({hl:[10,11], ok:11, tag:'挪右板', cls:'t-orange',
-          msg:'右板 <code>h[r] = ' + h[r] + '</code> 不比左板 <code>' + h[l] + '</code> 高：短板在右边（相等时两边都是短板）。同理：留它，往后的组合只在更窄的宽度上被同一个 ' + h[r] + ' 封顶，只会更差——挪走 r（r 左移一格），去右边找更高的板。两根一样高时挪谁都不亏，代码固定走 else 挪右板。',
+          msg:'移动前，右板 <code>h[r] = ' + h[r] + '</code> 不比左板 <code>' + h[l] + '</code> 高：短板在右边（相等时两边都是短板）。同理：留它，往后的组合只在更窄的宽度上被同一个 ' + h[r] + ' 封顶，不会得到更大的水量。画面中 r 已从 ' + r + ' 左移到 ' + (r-1) + '。两根一样高时挪谁都不亏，代码固定走 else 挪右板。',
           do: draw({states:stAt(l, r - 1, 'r'), marks:mk(l, r - 1),
                     vars:{l:l, r:r - 1, 'h[l]':h[l], 'h[r]':h[r - 1], best:best}})});
         r--;
@@ -187,7 +187,7 @@ LC.register({
     }
 
     F.push({hl:[5], no:5, tag:'while 结束', cls:'t-red',
-      msg:'<code>l = r = ' + l + '</code>，两板相遇 → 循环收工。复盘正确性：每轮淘汰的都是"短板 × 更窄宽度"这种注定更差的组合，而含最优解的那一对从未被拆散——所以 best 一定已经记下了全局最大水量 ' + best + '。',
+      msg:'<code>l = r = ' + l + '</code>，两板相遇 → 循环收工。复盘正确性：每次移动前都已记录当前水量。被跳过的组合不会比它更好——所以 best 一定已经记下了全局最大水量 ' + best + '。',
       do: draw({states:stAt(l, r), marks:mk(l, r),
                 vars:{l:l, r:r, best:best}})});
 

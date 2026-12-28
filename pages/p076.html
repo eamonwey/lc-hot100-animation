@@ -19,7 +19,7 @@ LC.register({
 
   lede: '题目：数组是每天的股价，只能<b>先买一次、后卖一次</b>（买必须在前），求最多能赚多少。' +
         '不用回头比两两组合：一天天往前走，手里只记两件事——<span class="var r">minPrice</span>＝到今天为止的最低价（历史最佳买点），' +
-        '<span class="var o">ans</span>＝"假如今天卖"能赚到的最大值。每个新价格来了，先试着更新 ans，再顺手刷新最低价。',
+        '<span class="var o">ans</span>＝截至今天能赚到的最大利润。每个新价格来了，先试着更新 ans，再顺手刷新最低价。',
 
   roles: [
     {c:'blue',   code:'minPrice', text:'历史最低价: 到今天为止最好的买点'},
@@ -28,10 +28,10 @@ LC.register({
     {c:'green',  code:'买卖点',    text:'取得 ans 时的买入/卖出格'}
   ],
 
-  codeTitle: '绿色高亮表示发现更大利润。本页先用此前的最低价试算今天卖出的利润，再更新最低价。',
+  codeTitle: '第 6 行变绿表示利润创新高，第 7 行变绿表示价格创新低。本页先用此前的最低价试算今天卖出的利润，再更新最低价。',
 
   legend: [
-    {c:'blue', text:'minPrice 所在的格'},
+    {c:'violet', text:'minPrice 所在的格'},
     {c:'orange', text:'今天 price'},
     {swatch:'var(--violet-soft)', text:'ans 取得时的买入→卖出区间'}
   ],
@@ -108,7 +108,7 @@ LC.register({
     const nst = (i, st) => {
       const o = {};
       if(minIdx < ps.length) o[minIdx] = 'pivot';
-      if(i != null) o[i] = st || 'active';
+      if(i != null && i !== minIdx) o[i] = st || 'active';
       return o;
     };
     const mk = i => {
@@ -132,7 +132,7 @@ LC.register({
     };
 
     F.push({hl:[1,2,3,4], tag:'初始化', cls:'t-grey',
-      msg:'minPrice 先站上第 0 格的 <b>' + (ps.length ? ps[0] : '—') + '</b>（紫框＝历史最低价所在格），ans = 0——最差也就是"不买不卖"，利润保底 0。口诀只有一句：<b>每天先试卖、再记最低</b>。这个顺序要命：minPrice 必须始终是"今天之前"的买点，要是先用今天的价格刷新它再算利润，就成了今天买今天卖，利润恒为 0，整个算法直接报废。',
+      msg:'minPrice 先站上第 0 格的 <b>' + (ps.length ? ps[0] : '—') + '</b>（紫框＝历史最低价所在格），ans = 0——最差也就是"不买不卖"，利润保底 0。口诀只有一句：<b>每天先试卖、再记最低</b>。第一天试卖的差值为 0。从第二天起，试卖用的是此前的最低价。',
       do: draw({ps:ps, nst:nst(0, 'pivot'), mk:mk(0), labels:labels(false),
                 vars:{minPrice:minPrice, ans:ans}})});
 
@@ -157,14 +157,15 @@ LC.register({
         do: draw({ps:ps, nst:nst(i), mk:mk(i), labels:labels(better),
                   vars:{price:price, 'price−minPrice':profit, ans:ans}, hlv:better ? ['ans'] : []})});
 
-      const newMin = price < minPrice;
+      const oldMin = minPrice;
+      const newMin = price < oldMin;
+      if(newMin){ minPrice = price; minIdx = i; }
       F.push({hl:[7], ok:newMin ? 7 : undefined, no:newMin ? undefined : 7, tag:'记最低价', cls:newMin ? 't-blue' : 't-grey',
         msg:newMin
-          ? '<b>' + price + ' &lt; minPrice = ' + minPrice + '</b> → 历史最低刷新为 ' + price + '（紫框挪到第 ' + i + ' 格）。为什么这步放在算利润<b>之后</b>？若先刷新再算，就是 price − price = 0，ans 永远是 0——先卖后记账，才保证买在卖前面。还要注意：今天这个新低<b>今天自己用不上</b>（今天卖它利润为 0），它的价值是给以后的日子当买点。'
+          ? '今天价格 ' + price + ' 低于原最低价 ' + oldMin + '。第 7 行把 minPrice 更新为 ' + minPrice + '，紫框移到下标 ' + i + '。先更新再试卖也能得到相同答案，因为创新低当天的差值会变成 0，不会提高 ans。'
           : '今天 ' + price + ' 没能便宜过历史最低 ' + minPrice + ' → minPrice 不动（紫框还在第 ' + minIdx + ' 格）。minPrice 的唯一使命是给未来的卖出日当最佳买点，不够便宜就不值得记。',
         do: draw({ps:ps, nst:nst(i), mk:mk(i), labels:labels(false),
                   vars:{price:price, minPrice:minPrice, ans:ans}, hlv:newMin ? ['minPrice'] : []})});
-      if(newMin){ minPrice = price; minIdx = i; }
     }
 
     F.push({hl:[8], tag:'返回', cls:'t-dark',

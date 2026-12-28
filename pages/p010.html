@@ -149,7 +149,7 @@ LC.register({
       const oldPre = pre;
       pre += x;
       F.push({hl:[7], tag:'前缀和前进', cls:'t-blue',
-        msg:'<code>pre = ' + oldPre + ' + ' + x + ' = ' + pre + '</code>：从第 1 个数一直累加到第 ' + (i + 1) + ' 个的和（变量面板读数）。前缀和就像走路时的里程表——只累加不回退，走一段路 = 拿两个读数一减。这正是"子数组和 = 两段前缀相减"的具体形态，待会翻旧账全靠它。',
+        msg:'<code>pre = ' + oldPre + ' + ' + x + ' = ' + pre + '</code>：从第 1 个数一直累加到第 ' + (i + 1) + ' 个的和（变量面板读数）。遇到负数，前缀和也会减小。用当前前缀和减去某个旧前缀和，就能得到中间这段的和。这正是"子数组和 = 两段前缀相减"的具体形态，待会翻旧账全靠它。',
         do: draw({states:{[i]:'active'}, marks:mk(i), cnt:ents(), hlK:null,
                   vars:{x:x, pre:pre, 'pre-k':pre - k, ans:ans}})});
 
@@ -158,7 +158,7 @@ LC.register({
       F.push({hl:[8], ok:t > 0 ? 8 : undefined, no:t > 0 ? undefined : 8,
         tag:'翻旧账', cls:t > 0 ? 't-green' : 't-red',
         msg:t > 0
-          ? '查 <code>pre - k = ' + need + '</code>：账本里有 <b>' + t + '</b> 条旧账（高亮那几行）！设旧前缀是 prefix(j)，则 prefix(i) − prefix(j) = pre − (pre − k) = ' + k + '——每一个"前缀和 = ' + need + '"的旧位置 j，都能切出一段以第 ' + i + ' 格结尾、和恰好为 ' + k + ' 的子数组，一条旧账就是一段答案。'
+          ? '查 <code>pre - k = ' + need + '</code>：账本里有 <b>' + t + '</b> 次匹配（高亮行中的计数）！设旧前缀是 prefix(j)，则 prefix(i) − prefix(j) = pre − (pre − k) = ' + k + '——每一个"前缀和 = ' + need + '"的旧位置 j，都能切出一段以第 ' + i + ' 格结尾、和恰好为 ' + k + ' 的子数组，一条旧账就是一段答案。'
           : '查 <code>pre - k = ' + need + '</code>：账本里没有 ✗ → 没有任何以第 ' + i + ' 格结尾、和为 ' + k + ' 的子数组。为什么偏偏查 pre−k？要 prefix(i) − prefix(j) = k，就必须 prefix(j) = pre − k，问别的都对不上账。',
         do: draw({states:{[i]:'active'}, marks:mk(i), cnt:ents(), hlK:t > 0 ? String(need) : null,
                   vars:{x:x, pre:pre, 'pre-k':need, ans:ans}})});
@@ -176,7 +176,7 @@ LC.register({
       cnt.set(pre, (cnt.get(pre) || 0) + 1);
       prefixLast.set(pre, i + 1);
       F.push({hl:[9], tag:'登记前缀', cls:'t-orange',
-        msg:'把当前前缀和 <code>pre = ' + pre + '</code> 登记进账本（现在出现过 ' + cnt.get(pre) + ' 次，新行高亮）——它将来的使命就是给别人当旧账。<b>先翻账、后登记</b>的顺序是铁律：反过来的话，k = 0 时当前 pre 会在账本里查到自己，凭空数出"空子数组"；先翻后登则保证每段答案至少含一个元素。',
+        msg:'把当前前缀和 <code>pre = ' + pre + '</code> 登记进账本（现在出现过 ' + cnt.get(pre) + ' 次，对应的计数行高亮）——它将来的使命就是给别人当旧账。<b>先翻账、后登记</b>的顺序是铁律：反过来的话，k = 0 时当前 pre 会在账本里查到自己，凭空数出"空子数组"；先翻后登则保证每段答案至少含一个元素。',
         do: draw({states:{[i]:'done'}, marks:mk(i), cnt:ents(), hlK:String(pre),
                   vars:{x:x, pre:pre, 'pre-k':need, ans:ans}})});
     }

@@ -142,7 +142,7 @@ LC.register({
           do: draw({tgt:t, pfx:pfx, st:stWin(L, R, mid), mk:mk3(L, mid, R), vars:vv(L, R, mid, t)})});
         if(nums[mid] === t){
           F.push({hl:[6], ok:6, tag:pfx + '命中！', cls:'t-green',
-            msg:pfx + '<code>nums[' + mid + '] = ' + nums[mid] + '</code>，正好等于 target=' + t + ' → 命中！这就是二分的甜头：' + N + ' 个数一次比较就定位。立即 <code>return mid</code>，连区间都不用缩。',
+            msg:pfx + '<code>nums[' + mid + '] = ' + nums[mid] + '</code>，正好等于 target=' + t + ' → 命中！本轮中点就是目标，执行 <code>return mid</code>，无需继续缩小区间。',
             do: draw({tgt:t, pfx:pfx, st:stWin(L, R, mid), mk:mk3(L, mid, R), vars:vv(L, R, mid, t)})});
           if(main) F.push({hl:[7], tag:pfx + '返回', cls:'t-dark',
             msg:pfx + '<code>return mid = ' + mid + '</code> ✅ target=' + t + ' 本来就住在数组里，下标 ' + mid + ' 就是它现状的位置。顺带一提：找到时"应插入的位置"恰好也是它——插到与自己相等的数前面，数组照样有序。',
@@ -165,7 +165,7 @@ LC.register({
           R = mid - 1;
         }
         F.push({hl:[small ? 9 : 11], tag:pfx + '砍掉一半', cls:'t-violet',
-          msg:pfx + '候选区间 [' + oL + ', ' + oR + '] → [' + L + ', ' + R + ']：' + (oR - oL + 1) + ' 个变 ' + Math.max(0, R - L + 1) + ' 个，一刀砍掉 ' + ((oR - oL + 1) - Math.max(0, R - L + 1)) + ' 个。每轮减半，' + N + ' 个格子最多 ⌈log₂' + Math.max(N, 2) + '⌉ ≈ ' + Math.ceil(Math.log2(Math.max(N, 2))) + ' 轮见分晓——O(log n) 就是这么攒出来的。',
+          msg:pfx + '候选区间 [' + oL + ', ' + oR + '] → [' + L + ', ' + R + ']：' + (oR - oL + 1) + ' 个变 ' + Math.max(0, R - L + 1) + ' 个，一刀砍掉 ' + ((oR - oL + 1) - Math.max(0, R - L + 1)) + ' 个。每轮减半，' + N + ' 个格子最多 ⌈log₂(' + N + ' + 1)⌉ = ' + Math.ceil(Math.log2(N + 1)) + ' 轮见分晓——O(log n) 就是这么攒出来的。',
           do: draw({tgt:t, pfx:pfx, st:stWin(L, R), mk:mk3(L, null, R), vars:vv(L, R, '—', t)})});
       }
       F.push({hl:[4], no:4, tag:pfx + '区间空了', cls:'t-red',
@@ -186,16 +186,17 @@ LC.register({
 
     const main = trace(target, '', true);
 
+    const demoTarget = nums.includes(2) ? nums[N - 1] + 1 : 2;
     if(main.found){
-      trace(2, '演示·', false);
+      trace(demoTarget, '演示·', false);
     }
 
     F.push({hl:[7,12], ok: main.found ? 7 : undefined,
       tag:'总结', cls:'t-dark',
       msg:(main.found
-        ? '两个出口合起来记：<b>找到 → return mid</b>（本例返回 ' + main.pos + '），<b>没找到 → return left</b>（上面"演示·"加演用 target=2 完整走了一遍，看它结尾 left 停在哪）。两个出口返回的其实都是 target <b>应在的位置</b>：在，就是它现状的下标；不在，就是该插入的点。'
+        ? '两个出口合起来记：<b>找到 → return mid</b>（本例返回 ' + main.pos + '），<b>没找到 → return left</b>（上面"演示·"加演用 target=' + demoTarget + ' 完整走了一遍，看它结尾 left 停在哪）。两个出口返回的其实都是 target <b>应在的位置</b>：在，就是它现状的下标；不在，就是该插入的点。'
         : '本例没找到 → <code>return left = ' + main.pos + '</code>：把 ' + target + ' 插到下标 ' + main.pos + '，数组依然有序。返回值永远是 target 应在的位置——找到时报现状下标，找不到时报插入点，两件事一个公式。') +
-        ' 时间 O(log n)：' + Math.max(N, 1) + ' 个格子最多比较 ⌈log₂' + Math.max(N, 2) + '⌉ ≈ ' + Math.ceil(Math.log2(Math.max(N, 2))) + ' 次。',
+        ' 时间 O(log n)：' + N + ' 个格子最多检查 ⌈log₂(' + N + ' + 1)⌉ = ' + Math.ceil(Math.log2(N + 1)) + ' 次。',
       do: (function(){
         const L = main.pos, R = main.found ? main.pos : main.pos - 1;
         return (v) => {

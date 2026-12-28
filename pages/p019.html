@@ -223,7 +223,7 @@ LC.register({
         F.push({hl:[15], ok:15, tag:'左列判定', cls:'t-green',
           msg:'<code>left &lt; right</code>（' + left + ' &lt; ' + right + '）→ 左列是独立的一列，值得收。' +
               'i 从 bottom−1=' + (bottom - 1) + ' 倒收到 top+1=' + (top + 1) +
-              (bottom - 1 < top + 1 ? '（空区间——这圈只剩一行/一列时，中间没有格子可收）' : '：左下角被底行收过、左上角被顶行收过，两个转角都让出去了，这条边只剩中段。'),
+              (bottom - 1 < top + 1 ? '（空区间——这圈只有一行或两行，去掉上下两端后没有格子可收）' : '：左下角被底行收过、左上角被顶行收过，两个转角都让出去了，这条边只剩中段。'),
           do: draw({mat:snap(), states:stOf(), out:outSnap(), outN:out.length, vars:vs()})});
         for(let i = bottom - 1; i >= top + 1; i--){
           const val = m[i][left];

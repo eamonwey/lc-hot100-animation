@@ -203,7 +203,7 @@ LC.register({
       prev = a;
       F.push({hl:[11], tag:'prev 前进', cls:'t-ink',
         msg:'<code>prev = a</code>：节点 ' + LCesc(vals[a]) + ' 换完正好落在这对的末尾——它就是<b>下一对的"前一个"</b>，接着压阵。' +
-            '画面上两个节点变绿＝这一对永远定稿，后面的轮次不再碰它们；下一对从它身后数两个节点。',
+            '画面上两个节点变绿＝这两个节点的相对顺序已确定。下一轮仍要用这一对的尾节点连接后续链表；下一对从它身后数两个节点。',
         do: draw({edges: edges.slice(), pointers: ptrs(-1),
                   states:{['a' + a]:'done', ['a' + b]:'done'}, vars: varNow(-1)})});
 

@@ -269,7 +269,7 @@ class Solution:
           do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), labels:pqLabels(p, q),
                          pivot:pivot, iv:i, cv:cur, jv:j, pv:p, qv:q, hlv:['p', 'q']}))});
         F.push({hl:[11], tag:'返回答案', cls:'t-dark',
-          msg:'<code>return nums[' + k + '] = <b>' + a[k] + '</b></code> 🎉 验收：比 ' + a[k] + ' 大的正好 ' + (kOrig - 1) + ' 个，它稳坐第 ' + kOrig + ' 大。复杂度复盘：每趟切分花 O(区间长度)，随机基准下期望每趟砍掉一大半，n + n/2 + n/4 + … ≈ 2n → 期望 O(n)，比全排序的 O(n log n) 划算；三路切分保证哪怕全是重复值也不退化。',
+          msg:'<code>return nums[' + k + '] = <b>' + a[k] + '</b></code>。严格大于它的有 ' + (n - 1 - q) + ' 个，等于它的有 ' + (q - p + 1) + ' 个。按降序计，排名第 ' + (n - q) + ' 到第 ' + (n - p) + ' 的值都相同，第 ' + kOrig + ' 大就在其中。随机快速选择的期望时间为 O(n)，最坏为 O(n²)。',
           do: draw(snap({nst:zoneStates({i:i, cur:cur, j:j}), labels:pqLabels(p, q),
                          pivot:pivot, iv:i, cv:cur, jv:j, pv:p, qv:q, res:a[k]}))});
         return F;
@@ -464,10 +464,10 @@ class Solution:
         } else {
           skipCnt++;
           F.push({hl:[6,9], no:9, tag:'x=' + x + '：不够格', cls:'t-grey',
-            msg:'<code>x = nums[' + j + '] = ' + x + '</code>：堆已满，<code>x &gt; heap[0] = ' + heap[0] + '</code> 不成立——它连"当前前 ' + kOrig + ' 大里最小的那个"都赢不了，更进不了最终的前 ' + kOrig + ' 名。<b>堆纹丝不动</b>。',
+            msg:'<code>x = nums[' + j + '] = ' + x + '</code>，堆已满，x 没有超过堆顶 ' + heap[0] + '。第 9 行条件不成立，堆保持不变。',
             do: draw(snap())});
           F.push({hl:[9], no:9, tag:'跳过', cls:'t-grey',
-            msg:'为什么敢看一眼就扔？靠的正是那条不变式：堆里正好是"已扫元素中最大的 ' + kOrig + ' 个"。' + x + ' ≤ 堆顶 = 这 ' + kOrig + ' 个里最小的 → 它在任何时刻都排不进前 ' + kOrig + ' 大，对答案零贡献。整个算法省事就省在这：大多数元素只做一次比较就被请走。',
+            msg:'堆里已经有 ' + kOrig + ' 个值不小于 ' + x + '。即使它与堆顶并列，替换后也不会改变第 ' + kOrig + ' 大的值。',
             do: draw(snap())});
         }
         if(heap.length === kOrig && !filled){

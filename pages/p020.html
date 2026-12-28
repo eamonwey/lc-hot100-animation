@@ -166,7 +166,7 @@ LC.register({
         F.push({hl:[6], tag:'互换', cls:'t-orange',
           msg:'swap 完毕：<code>' + t + '</code> 从 (' + i + ',' + j + ') 搬到 (' + j + ',' + i + ')，<code>' + m[i][j] +
               '</code> 从 (' + j + ',' + i + ') 搬到 (' + i + ',' + j + ')——两个数都到了转置后该在的位置。' +
-              '一次 swap 一石二鸟，同时安顿上、下三角各一个格子；变绿 = 定稿，后面绝不再碰（再碰一次就换回去了）。',
+              '这两个格子在转置阶段不会再互换。下一阶段还要把每一行左右翻转。',
           do: draw({mat:snap(), states:Object.assign(diag(), {[i + ',' + j]:'just', [j + ',' + i]:'just'}),
                     vars:{i:i, j:j, 阶段:'转置'}})});
       }

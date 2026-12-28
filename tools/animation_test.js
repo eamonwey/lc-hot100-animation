@@ -53,6 +53,9 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
     assert.throws(() => validate({nums:[3,2,1,0,4]}), /无法到达/);
     validate({nums:[2,0,1]});
   }
+  if(cfg.order === 62) inputs.push({values:{nums:[1,2,3,4],target:2}});
+  if(cfg.order === 78) inputs.push({values:{nums:[8,0,1]}},{values:{nums:[0]}});
+  if(cfg.order === 86) inputs.push({values:{nums:[3,4,1,1]}});
   if(cfg.order === 87) inputs.push({values:{nums:[-2,0,-2,-3,-4]},answer:12});
   if(cfg.order === 94) inputs.push({values:{s:'zabccbaq'},answer:'abccba'});
   if(cfg.order === 28) inputs.push({values:{l1:[9,9],l2:[1]}});
@@ -71,6 +74,33 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
       else calls.set(method + ':' + args[0],copy(args.slice(1)));
     }});
     const frames = sc.steps(copy(input));
+    if(cfg.order === 62 && input.nums.includes(input.target)){
+      assert(frames.some(f => f.tag === '演示·left 就是插入点'),file);
+    }
+    if(cfg.order === 76){
+      const updates = frames.filter(f => f.tag === '记最低价');
+      assert.equal(updates.length,input.prices.length);
+      updates.forEach((frame,i)=>{
+        const calls = JSON.parse(capture(frame));
+        const min = Math.min(...input.prices.slice(0,i+1));
+        assert.equal(calls.find(c => c[0]==='vars')[2].minPrice,min,file);
+        assert.equal(calls.find(c => c[0]==='arr')[3].states[input.prices.indexOf(min)],'pivot',file);
+      });
+    }
+    if(cfg.order === 74){
+      frames.filter(f => f.tag === '收入 ans').forEach((frame,i)=>{
+        assert(frame.msg.includes('已收 '+i+' 个 &lt; k = '+input.k),file);
+      });
+    }
+    if(cfg.order === 78){
+      const end = frames.find(f=>f.tag==='扫描结束');
+      const calls = JSON.parse(capture(end));
+      const vars = calls.find(c=>c[0]==='vars')[2];
+      assert(end.msg.includes('cur_end = '+vars.cur_end+' ≥'),file);
+    }
+    if(cfg.order === 86 && si && input.nums.join() === '3,4,1,1'){
+      assert(frames.at(-1).msg.includes('无法按原数组顺序'),file);
+    }
     const lines = sc.code.split('\n');
     if(cfg.order === 2){
       const groups = new Set();

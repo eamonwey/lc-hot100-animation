@@ -439,12 +439,12 @@ LC.register({
         } else {
           const oldv = tails[lo];
           tails[lo] = x; replaces++;
-          F.push({hl:[12,14,15], no:12, tag:'替换 · 结尾压小', cls:'t-violet',
+          F.push({hl:[12,14,15], no:12, tag:oldv === x ? '同值替换' : '替换 · 结尾压小', cls:'t-violet',
             msg:'区间扫空，lo = ' + lo + ' 停在 tails 内部 → 这就是<b>第一个 ≥ x 的位置</b>，执行<b>替换</b>：tails[' + lo + '] 从 ' + oldv + ' 换成 x = ' + x + '。为什么不伤正确性？不变式"tails[k] = 长度 k+1 的最小结尾"：' +
                 (lo > 0
                   ? 'x 的左邻 tails[' + (lo - 1) + '] = ' + tails[lo - 1] + ' &lt; x，说明 x 能接在长度 ' + lo + ' 的链后面，'
                   : 'x 左边没有更小的结尾，它自己就能开一条长度 1 的链，') +
-                '于是长度 ' + (lo + 1) + ' 的最小结尾从 ' + oldv + ' 压到 ' + x + '——<b>同长度结尾更小，后面每个数都更容易接上，机会只多不少、长度只增不减</b>。tails 长度没变，答案也没变。',
+                (oldv === x ? '新旧结尾相等，写回同一个值，长度不变。' : '长度为 ' + (lo + 1) + ' 的最小结尾从 ' + oldv + ' 降为 ' + x + '，后面更容易接上更大的数。tails 长度不变。'),
             do: draw({t:snapT(), tmk:[{name:'lo', idx:lo, cls:'mr', text:'▲ lo'}],
                       tst:{[lo]:'just'}, tlab:tlab(),
                       nst:{[i]:'active'}, nmk:[{name:'x', idx:i, cls:'mi', text:'▲ x'}], nix:{[i]:'on-i'},
@@ -456,13 +456,15 @@ LC.register({
       const dpJoin = dpFinal.join(', ');
       const cmpTxt = '主解法 dp = [' + dpJoin + '] · max = ' + dpMax + '<br>本解法 tails = [' + tJoin + '] · len = ' + tails.length + '　→　<b>答案一致 ✓</b>';
       F.push({hl:[16], tag:'返回', cls:'t-dark',
-        msg:'🎉 <code>return len(tails) = ' + tails.length + '</code>。复盘：整场 tails 只做过两种动作——<b>追加</b> ' + appends + ' 次（长度 +1）和<b>替换</b> ' + replaces + ' 次（同长度压小结尾），长度只增不减、也从不虚报，最终 len(tails) 就是 LIS 长度。每个数只花一次二分，总时间 O(n log n)：n = 10⁵ 时比主解法 O(n²) 的约 10¹⁰ 次比较快了五六个数量级。',
+        msg:'🎉 <code>return len(tails) = ' + tails.length + '</code>。复盘：整场 tails 只做过两种动作——<b>追加</b> ' + appends + ' 次（长度 +1）和<b>替换</b> ' + replaces + ' 次（同长度结尾变小或不变），长度只增不减、也从不虚报，最终 len(tails) 就是 LIS 长度。每个数只花一次二分，总时间 O(n log n)：n = 10⁵ 时比主解法 O(n²) 的约 10¹⁰ 次比较快了五六个数量级。',
         do: draw({t:snapT(), tmk:[], tst:{}, tlab:tlab(),
                   vars:{'len(tails)':tails.length, 追加:appends + ' 次', 替换:replaces + ' 次'},
                   cmp:cmpTxt, res:tails.length})});
 
+      let matched = 0;
+      for(const x of nums) if(x === tails[matched]) matched++;
       F.push({hl:[16], tag:'与 dp 表对照', cls:'t-ink',
-        msg:'对照主解法：同一份输入，dp 版算出 dp = [' + dpJoin + ']，max(dp) = ' + dpMax + '；本版 tails = [' + tJoin + ']，len(tails) = ' + tails.length + '——<b>答案一致</b>。但别混淆：dp 每格都是某条真实链的长度、还能回溯出 LIS 本尊；tails 只是记账板——本例 [' + tJoin + '] 恰好凑成一条真 LIS，换个输入如 [3,4,1]，结束时 tails = [1,4]，而 1 在原数组里排在 4 后面，它<b>不是任何真实子序列</b>。要"长度 + 一条真身"用 dp，只要长度还要快就用 tails。',
+        msg:'对照主解法：同一份输入，dp 版算出 dp = [' + dpJoin + ']，max(dp) = ' + dpMax + '；本版 tails = [' + tJoin + ']，len(tails) = ' + tails.length + '——<b>答案一致</b>。但别混淆：dp 每格都是某条真实链的长度、还能回溯出 LIS 本尊；tails 只是记账板——本例 [' + tJoin + '] ' + (matched === tails.length ? '碰巧也是原数组的一条最长递增子序列，但其他输入不一定如此。' : '无法按原数组顺序依次取出，因此它本身不是原数组的子序列。') + '要"长度 + 一条真身"用 dp，只要长度还要快就用 tails。',
         do: draw({t:snapT(), tmk:[], tst:{}, tlab:tlab(), cmp:cmpTxt, res:tails.length})});
 
       return F;

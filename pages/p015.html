@@ -134,7 +134,7 @@ LC.register({
 
     const draw = (o) => (v) => {
       v.arr('nums', o.arr, {
-        label:'数组 <code>nums</code>（原地修改）　·　<code>k = ' + k + '</code>',
+        label:'数组 <code>nums</code>（原地修改）　·　<code>k = ' + o.vars.k + '</code>',
         states: o.states || {},
         markers: o.marks || []
       });
@@ -144,7 +144,7 @@ LC.register({
 
     F.push({hl:[1,2,3], tag:'初始化', cls:'t-grey',
       msg:'n = ' + n + '，k = ' + kRaw + '：要把数组向右转 ' + kRaw + ' 位，即最后几个数整体搬到最前面、其余后移——要求原地 O(1) 空间。硬搬太啰嗦（每放一个数都得先腾位置），改用"翻转"实现搬运，口诀三步：<b>整体翻 → 前 k 个翻回 → 后段翻回</b>。画面上数组条 + 变量面板，橙蓝名牌 i、j 就是每段翻转的两只手。',
-      do: draw({arr:nums.slice(), vars:vars({i:'—', j:'—'})})});
+      do: draw({arr:nums.slice(), vars:{n, k:kRaw, i:'—', j:'—'}})});
 
     F.push({hl:[4], tag:'k 取余', cls:'t-grey',
       msg:'<code>k = ' + kRaw + ' % ' + n + ' = ' + k + '</code>：右旋 n 位等于没转（每个数绕一整圈回到原地），所以右旋 ' + kRaw + ' 位和右旋 ' + k + ' 位结果完全一样。这行不能省——题目允许 k 大到 10⁹，不取余的话 <code>rev(0, k−1)</code> 的下标直接越界崩掉；取余后 k 必落在 [0, ' + (n - 1) + ']，后面三段翻转的下标就都安全了。',
@@ -323,16 +323,16 @@ class Solution:
 
       F.push({hl:[1,3,4,5], tag:'读题', cls:'t-grey',
         msg:'n = ' + n + '，k = ' + kRaw + '：把数组向右转 ' + kRaw + ' 位。主解法用三次翻转；解法二演示<b>官方方法二「环状替换」</b>——想清楚一件事：下标 i 的数最终要住进 <code>(i + k) % n</code>。让每个数被拎在手里、沿环一跳一跳直送目的地，被覆盖的值接着拎走，全程只借一个临时变量。',
-        do: draw({arr:nums.slice(), states:{}, vars:vv('—','—','—')})});
+        do: draw({arr:nums.slice(), states:{}, vars:{n, k:kRaw}})});
 
       F.push({hl:[6], tag:'k 取余', cls:'t-grey',
         msg:'<code>k = ' + kRaw + ' % ' + n + ' = ' + k + '</code>：先取余。环状视角一眼看穿：跳 k 步取模 = 在周长 n 的环上走 k 步，多转整圈等于原地踏步——右旋 ' + kRaw + ' 位与右旋 ' + k + ' 位是同一件事。',
-        do: draw({arr:nums.slice(), states:{}, vars:vv('—','—','—'), vhl:['k']})});
+        do: draw({arr:nums.slice(), states:{}, vars:{n, k}, vhl:['k']})});
 
       F.push({hl:[7], tag:'圈数 = gcd(n,k)', cls:'t-blue',
         msg:'<code>count = gcd(n, k) = gcd(' + n + ', ' + k + ') = ' + g + '</code> → 数组由 <b>' + g + '</b> 个独立的环组成。为什么一圈恰走 ' + per + ' 步：从 0 出发每次 +k，第 s 步落在 (s·k) mod n；要踩回起点，s·k 得是 n 的倍数，最小的 s = n / gcd(n, k) = ' + n + '/' + g + ' = ' + per + '——一圈只踏过 ' + per + ' 个格子。',
         do: draw({arr:nums.slice(), states:{}, vars:vv('—','—','—'), vhl:['圈数gcd'],
-                  note:'一圈只归位 ' + per + ' 格，剩下的格子它永远碰不到。'})});
+                  note:g === 1 ? '一圈覆盖全部格子。' : '一圈只归位 ' + per + ' 格，剩下的格子它永远碰不到。'})});
 
       F.push({hl:[7,8], tag:'为什么共 g 圈', cls:'t-blue',
         msg: g === 1

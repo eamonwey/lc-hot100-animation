@@ -18,7 +18,7 @@ LC.register({
   method: 'topKFrequent',
 
   lede: '题目：返回数组里<b>出现次数最多</b>的 k 个数。不需要真建堆：先用哈希表 <span class="var r">cnt</span> 数每个数出现几次，' +
-        '再按"出现次数"把数扔进对应的<span class="var o">桶</span>（桶的下标 = 次数），最后从最高的桶往低处收，收满 k 个就停。' +
+        '再按"出现次数"把数扔进对应的<span class="var o">桶</span>（桶的下标 = 次数），最后从最高的桶往低处收，收满 k 个后只扫描，不再追加。' +
         '一个数最多出现 len(nums) 次，所以桶的数量是确定的——这就是<b>桶排序</b>版本的 O(n) 解法。',
 
   roles: [
@@ -28,7 +28,7 @@ LC.register({
     {c:'violet', code:'ans',  text:'从高频到低频收进答案'}
   ],
 
-  codeTitle: '跟着高亮读代码——<code>if len(ans) &lt; k</code> 变<span style="color:var(--green)">绿</span>＝还没收满、放行收进 ans，变<span style="color:var(--red)">红</span>＝已经收满、低频的数挡在门外；空桶直接跳过。',
+  codeTitle: '跟着高亮读代码——<code>if len(ans) &lt; k</code> 变<span style="color:var(--green)">绿</span>＝还没收满、放行收进 ans，变<span style="color:var(--red)">红</span>＝已经收满，跳过当前数；空桶直接跳过。',
 
   legend: [
     {c:'orange', text:'当前数的格子'},
@@ -150,7 +150,7 @@ LC.register({
 
     /* 初始化 */
     F.push({hl:[1,2,3], tag:'初始化', cls:'t-grey',
-      msg:'要找出现次数前 <b>' + k + '</b> 多的数。三步走：<b>① 用哈希表 cnt 数出每个数出现的次数 → ② 按"次数"把数扔进桶里（桶的下标 = 次数）→ ③ 从最高频的桶往低频收，收满 ' + k + ' 个立刻停</b>。核心直觉：出现次数本来就是 1~n 的整数，拿它当数组下标，"按频率排序"就白捡了——一次两两比较都不用做。',
+      msg:'要找出现次数前 <b>' + k + '</b> 多的数。三步走：<b>① 用哈希表 cnt 数出每个数出现的次数 → ② 按"次数"把数扔进桶里（桶的下标 = 次数）→ ③ 从最高频的桶往低频收，收满 ' + k + ' 个后继续扫描，不再追加</b>。核心直觉：出现次数本来就是 1~n 的整数，拿它当数组下标，"按频率排序"就白捡了——一次两两比较都不用做。',
       do: draw({nums:nums, k:k, nst:{}, cntEnt:cntSnap()})});
 
     /* ① 计数 */
@@ -187,7 +187,7 @@ LC.register({
 
     /* ③ 从高到低收 */
     F.push({hl:[9], tag:'准备收', cls:'t-grey',
-      msg:'<code>ans</code> 还是空的。接下来从<b>最高频</b>（' + maxF + ' 号桶）往下扫：桶下标天然从大到小，顺着收，<b>先进 ans 的频率一定 ≥ 后进的</b>。为什么收到第 ' + k + ' 个就能停？前 ' + k + ' 名必然是频率最高的一批——一旦收满，剩下桶里的数频率只会更低，绝不可能挤进前 K，看都不用看。',
+      msg:'ans 为空。从 ' + nums.length + ' 号桶开始向下扫描，最高非空桶是 ' + maxF + ' 号。先加入的数频率不会更低。收满 k 个后，循环仍继续，但不会再追加。',
       do: draw({nums:nums, k:k, nst:{}, cntEnt:cntSnap(), bkC:maxF, bkH:bkHtml(maxF),
                 vars:{'已收':0, k:k}})});
 
@@ -195,7 +195,7 @@ LC.register({
       const lst = buckets[c];
       if(!lst.length){
         F.push({hl:[10], no:10, tag:'扫 ' + c + ' 号桶', cls:'t-red',
-          msg:'<b>' + c + ' 号桶是空的</b>：没有任何数恰好出现 ' + c + ' 次。频率不是连续的——比如所有数都只出现 1、2 次，中间的桶就空着。空桶没有货 → 直接跳过，继续往低处找。',
+          msg:'<b>' + c + ' 号桶是空的</b>：没有任何数恰好出现 ' + c + ' 次。频率不是连续的——比如只有频率 1 和 3 时，2 号桶就空着。空桶没有货 → 直接跳过，继续往低处找。',
           do: draw({nums:nums, k:k, nst:{}, cntEnt:cntSnap(), bkC:c, bkH:bkHtml(c),
                     vars:{c:c, '已收':ans.length, k:k}})});
         continue;
@@ -209,13 +209,13 @@ LC.register({
           ans.push(x);
           const full = ans.length === k;
           F.push({hl:[11,12,13], ok:12, tag:'收入 ans', cls:full ? 't-green' : 't-violet',
-            msg:'ans 未满（已收 ' + ans.length + ' 个 &lt; k = ' + k + '）→ 把 <b>' + x + '</b> 收进 ans = ' + ansTxt() + '。放行一定正确：扫描是频率从高到低，排在它前面的频率都不低于它，它稳进前 K。' +
-                (full ? '<b>ans 已收满 ' + k + ' 个！</b>12 号行的闸门从此关死——后面桶里的数频率只会更低，再热闹也进不了前 K，循环可以提前收摊。' : '继续往低频的桶扫。'),
+            msg:'追加前已收 ' + (ans.length - 1) + ' 个 &lt; k = ' + k + '，把 <b>' + x + '</b> 收进 ans = ' + ansTxt() + '。放行一定正确：扫描是频率从高到低，排在它前面的频率都不低于它，它稳进前 K。' +
+                (full ? '<b>已收满 ' + k + ' 个。</b>接下来仍会检查剩余元素，但第 12 行条件不再成立。' : '继续按桶内顺序取数，当前桶结束后再向下扫。'),
             do: draw({nums:nums, k:k, nst:{}, cntEnt:cntSnap(), bkC:c, bkH:bkHtml(c),
                       vars:{c:c, ans:ansTxt(), '已收':ans.length}, hlv:['ans'], res:full ? ans.slice() : undefined})});
         } else {
           F.push({hl:[11,12], no:12, tag:'不再收', cls:'t-grey',
-            msg:'ans 已收满 <b>' + k + '</b> 个 → <code>len(ans) &lt; k</code> 不成立（12 号行变红），<b>' + x + '</b> 被挡在门外。这道闸门就是"收 k 个就停"的落点：它的频率 ≤ ans 里任何一个数，再收进去只会挤掉正确答案——一步都不多走。',
+            msg:'ans 已收满 <b>' + k + '</b> 个 → <code>len(ans) &lt; k</code> 不成立（12 号行变红），<b>' + x + '</b> 被挡在门外。它的频率不超过已选元素的最低频率。跳过追加，继续遍历。',
             do: draw({nums:nums, k:k, nst:{}, cntEnt:cntSnap(), bkC:c, bkH:bkHtml(c),
                       vars:{c:c, ans:ansTxt(), '已收':ans.length}, hlv:['ans']})});
         }

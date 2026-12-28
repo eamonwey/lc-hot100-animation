@@ -245,7 +245,7 @@ LC.register({
     F.push({hl:[17], tag:'返回', cls:'t-dark',
       msg:'🎉 <code>return done == numCourses → ' + ok + '</code>' + (ok
         ? '：' + done + ' 门全部修完 = 拓扑序存在 = 图里无环。复杂度复盘：每门课进出队一次、每条边看一次 → 时间 O(V + E)。'
-        : '：' + done + ' &lt; ' + nc + '，有课永远等不齐先修 = 有环 = 拓扑序不存在。画面里没变绿的课就是环上的成员——它们的入度始终 ≥ 1。'),
+        : '：' + done + ' &lt; ' + nc + '，有课永远等不齐先修 = 有环 = 拓扑序不存在。未完成的课剩余入度都大于 0。它们可能在环上，也可能直接或间接依赖环上的课。'),
       do: draw({edges: edges.slice(), states: snapNode(), edgeStates: snapEdge(),
                 queue: qSnap(), result: ok})});
 

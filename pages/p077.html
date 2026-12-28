@@ -151,7 +151,7 @@ LC.register({
       }
 
       F.push({hl:[5], no:5, tag:'够得着', cls:'t-blue',
-        msg:'<code>i = ' + i + ' ≤ far = ' + far + '</code> → 这格站得上去（▲ i 落在蓝区内）。为什么 i ≤ far 就一定可达？far 是前面所有格子伸出去的最远触角，i 在触角之内，必有某格能一步跳到它——具体哪格无所谓，这题只判可达、不选路径。',
+        msg:i === 0 ? '下标 0 是起点，不用跳就能到达。i 和 far 都是 0，条件 i &gt; far 不成立。' : '<code>i = ' + i + ' ≤ far = ' + far + '</code> → 这格站得上去（▲ i 落在蓝区内）。为什么 i ≤ far 就一定可达？far 是前面所有格子伸出去的最远触角，i 在触角之内，必有某格能一步跳到它——具体哪格无所谓，这题只判可达、不选路径。',
         do: draw({nst:nst(i), mk:mk(i), idxCls:{[i]:'on-i'},
                   vars:{i:i, step:step, far:far}})});
 
@@ -162,8 +162,8 @@ LC.register({
       F.push({hl:[7], ok:push ? 7 : undefined, tag:'推远 far', cls:push ? 't-green' : 't-grey',
         msg:'站上第 ' + i + ' 格，从这最远能蹦到 <code>i + nums[i] = ' + i + ' + ' + step + ' = ' + reach + '</code>。' +
             (push
-              ? '比旧 far = ' + oldFar + ' 远 → <b>far 推进到 ' + far + '</b>，蓝区右扩，可达范围变成第 0 ~ ' + far + ' 格' + (far >= last ? '——终点（第 ' + last + ' 格）已进蓝区，后面稳了！' : '。')
-              : '没超过现有 far = ' + far + ' → far 不动，可达范围仍是第 0 ~ ' + far + ' 格。') +
+              ? '比旧 far = ' + oldFar + ' 远 → <b>far 推进到 ' + far + '</b>，数组内可达范围是第 0 ~ ' + Math.min(last,far) + ' 格' + (far >= last ? '——终点（第 ' + last + ' 格）已进蓝区，后面稳了！' : '。')
+              : '没超过现有 far = ' + far + ' → far 不动，可达范围仍是第 0 ~ ' + Math.min(last,far) + ' 格。') +
             'far 只增不减：每多扫一格，可达范围只会单调扩大，绝不会缩。',
         do: draw({nst:nst(i), mk:mk(i), idxCls:{[i]:'on-i'},
                   vars:{i:i, 'i+step':reach, far:far}, hlv:['far']})});
