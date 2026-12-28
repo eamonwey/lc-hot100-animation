@@ -209,7 +209,7 @@ LC.register({
         return ans;
       }
       [p1, p2] = paint(ra, rb);
-      F.push({hl:[6,7], no:6, tag:'a 有货', cls:'t-ink',
+      F.push({hl:[6], no:6, tag:'a 有货', cls:'t-ink',
         msg:'a 还剩 ' + vals(ra).length + ' 个，没被掏空 → 6 行不成立（7 行是给"a 空了"准备的出口，换个用例多淘汰几轮就会真的走到）。下一个出口是 k == 1：看看是不是只差最后一个数了。',
         do: draw({s1:p1, s2:p2, tags: tags(), stack: stack.slice(), sst: sst(), vars: vv()})});
 
@@ -256,7 +256,7 @@ LC.register({
 
       const awin = vals(ra)[i - 1] <= vals(rb)[j - 1];
       [p1, p2] = paint(ra, rb, [{arr:ra.arr, idx:ai, st:'active'}, {arr:rb.arr, idx:bj, st:'active'}]);
-      F.push({hl:[12,13,14], ok: awin ? 12 : undefined, no: awin ? undefined : 12,
+      F.push({hl:[12], ok: awin ? 12 : undefined, no: awin ? undefined : 12,
         tag:'比武', cls: awin ? 't-green' : 't-red',
         msg: awin
           ? 'a[' + ai + '] = ' + vals(ra)[i-1] + ' ≤ b[' + bj + '] = ' + vals(rb)[j-1] + '。相等时让 a 先排，a 的这个数最晚排在第 ' + (i+j-1) + ' 位，早于第 ' + k + ' 位。跳过 a 的前 ' + i + ' 个数，x 增加 ' + i + '。'
@@ -314,7 +314,7 @@ LC.register({
 
     if(total % 2){
       const k = (total >> 1) + 1;
-      F.push({hl:[15,16,17,18,19], ok:16, tag:'奇数个', cls:'t-blue',
+      F.push({hl:[15,16,17], ok:16, tag:'奇数个', cls:'t-blue',
         msg:'total = ' + total + ' 是<b>奇数</b> → 16 行成立：中位数 = 正中那<b>一个</b>。total 个排好序的数里，正中那位的序号恰好是 total//2 + 1 = <b>' + k + '</b>（比如 3 个数的正中是第 2 个）——任务收拢成一句话：找第 ' + k + ' 小。18~19 行的偶数分支（中间两个取平均）这次不执行，[1,2] [3,4] 预设会演示。开找！',
         do: draw({s1:pStart[0], s2:pStart[1], tags:['a = nums1[0:]', 'b = nums2[0:]'], stack:[],
                   vars:{k:k, a:'nums1[0:]', b:'nums2[0:]', i:'—', j:'—'}})});

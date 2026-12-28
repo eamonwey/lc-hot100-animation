@@ -164,8 +164,8 @@ LC.register({
           do: draw(base({path}))});
         return;
       }
-      F.push({hl:[5,6], no:5, tag:'进入 go', cls:'t-blue',
-        msg:'进入 <b>go(节点 ' + LCesc(String(byKey[kk].val)) + ')</b>：节点存在（第 5 行 <code>not node</code> 不成立），且 seq 才 ' + seq.length + ' 个、不到 k = ' + K + '，第 6 行的闸门也放行。按中序规矩「左→根→右」，<b>左子树里的值全都比节点 ' + LCesc(String(byKey[kk].val)) + ' 小</b>，必须先把它们记完，所以它自己先靠边站，先调 go(node.left)。树上橙色是它，蓝色一路排开的是在递归路径上等着它回来的祖先。',
+      F.push({hl:[5], no:5, tag:'进入 go', cls:'t-blue',
+        msg:'进入 <b>go(节点 ' + LCesc(String(byKey[kk].val)) + ')</b>：节点存在（第 5 行 <code>not node</code> 不成立），且 seq 才 ' + seq.length + ' 个、不到 k = ' + K + '，跳过第 6 行的 return。按中序规矩「左→根→右」，<b>左子树里的值全都比节点 ' + LCesc(String(byKey[kk].val)) + ' 小</b>，必须先把它们记完，所以它自己先靠边站，先调 go(node.left)。树上橙色是它，蓝色一路排开的是在递归路径上等着它回来的祖先。',
         do: draw(base({cur:kk, path: path.concat(kk)}))});
 
       visit(byKey[kk].left, stack, path.concat(kk));

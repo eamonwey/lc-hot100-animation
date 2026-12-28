@@ -175,7 +175,7 @@ LC.register({
              : '公共尾巴为 <b>(空)</b>——两条链各自独立、互不相交，待会看两个指针怎么一起落空。'),
       do: draw({st: stOf(), pa: ptrs().pa, pb: ptrs().pb, hA, hB, vars: {pA: '—', pB: '—'}})});
 
-    F.push({hl: [], tag: '用例速览', cls: 't-ink',
+    F.push({hl: [2], tag: '用例速览', cls: 't-ink',
       msg: 'headA = ' + LCesc(chainStr(orderA)) + '，headB = ' + LCesc(chainStr(orderB)) + '。' +
            (shared.length
              ? '看画面：两行末尾的紫框节点一一对应——那不是两串恰好相等的值，而是<b>同一批节点</b>画了两遍，这就是"相交"在内存里的样子。'
@@ -254,7 +254,7 @@ LC.register({
       {c:'violet', text:'公共尾巴（两边同一批节点）'}
     ],
 
-    codeTitle: '跟着高亮读代码——上半场第 6 行把 A 链逐个 <code>add</code> 进集合；下半场第 10 行 <code>if p in seen</code> 变' +
+    codeTitle: '跟着高亮读代码——上半场第 6 行把 A 链逐个 <code>add</code> 进集合；下半场第 10 行 <code>if pB in seen</code> 变' +
                '<span style="color:var(--green)">绿</span>＝查到了（交点实锤），变<span style="color:var(--red)">红</span>＝新面孔、继续走。',
 
     idea: '官方最直白的思路：先把 A 链整条登记进哈希集合，B 链第一个查到的就是交点——用 O(m) 空间买"不用绕跑道"的简单。',
@@ -439,7 +439,7 @@ LC.register({
       }
 
       if(!hit){
-        F.push({hl: [8], no: 8, tag: 'B 走完了', cls: 't-red',
+        F.push({hl: [9], no: 9, tag: 'B 走完了', cls: 't-red',
           msg: 'p 走到 <b>None</b> → <code>while p</code> 不成立：B 链全部 ' + orderB.length + ' 个节点查了个遍，没有一个在集合里 → 两条链<b>不相交</b>。' +
                'A 链登记的 ' + seen.length + ' 个节点全程没等到熟人——空等一场也是证据。',
           do: draw({st: stOf(null), pa: [], pb: [], hA, hB, chips: chipsSnap(), vars: {p: 'None', seen: seen.length + ' 个'}})});

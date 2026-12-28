@@ -180,7 +180,7 @@ LC.register({
       return F;
     }
 
-    F.push({hl:[4,5], no:4, tag:'奇偶检查', cls:'t-green',
+    F.push({hl:[4], no:4, tag:'奇偶检查', cls:'t-green',
       msg:'total = ' + total + ' 是偶数，有戏！目标锁定 <b>target = ' + total + ' ÷ 2 = ' + target + '</b>。为什么只盯一半？因为全部数的总和是定值：若某子集恰好凑出 target，剩下的数加起来必然是 ' + total + ' − ' + target + ' = ' + target + '，自动就是另一半——所以只需回答"能否凑出 target"这一个问题。',
       do: draw({total:total, tgt:target, disp:disp(), st:dstates(null, null, null, false),
                 vars:{total:total, target:target}})});
@@ -238,7 +238,7 @@ LC.register({
           do: draw({total:total, tgt:target, disp:disp(), st:dstates(null, null, null, true),
                     mk:[{name:'ans', idx:shown, cls:'mg', text:'▲ target'}],
                     vars:{'dp[target]':'✓'}, res:true})});
-        F.push({hl:[13,14,15], tag:'总结', cls:'t-dark',
+        F.push({hl:[13,14], tag:'总结', cls:'t-dark',
           msg:'复盘这套流程：① 总和为奇数直接 false；② 问题转化为"能否凑出 total/2"的 0-1 背包判定；③ 一维表 j <b>倒序</b>更新，保证每个数只用一次（正序会退化成"每个数随便用"的完全背包）。如果全部数字考虑完 dp[target] 还是 ✗，第 15 行就会 <code>return False</code>——预设 [2,2,3,5] 走的就是那条路。',
           do: draw({total:total, tgt:target, disp:disp(), st:dstates(null, null, null, true),
                     mk:[{name:'ans', idx:shown, cls:'mg', text:'▲ target'}], res:true})});

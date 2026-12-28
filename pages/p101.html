@@ -148,11 +148,11 @@ class LRUCache:
           push([20],'检查容量',full?'数量超过容量 '+capacity+'，接下来淘汰最左端的 LRU。':'数量没有超过容量，不用淘汰。',{...info,ok:full?20:undefined,no:full?undefined:20});
           let evicted;
           if(full){evicted=cache.keys().next().value;cache.delete(evicted);push([21],'淘汰 LRU','popitem(last=False) 删除最左端的键 '+evicted+'，其余键保持原顺序。',{...info,evicted,cls:'t-orange'});}
-          out.push(null);push([14],'写入结束','put 没有返回值，记录 null。缓存数量不超过容量。',{...info,evicted,moved:true});
+          out.push(null);push([full ? 21 : 20],'写入结束','put 没有返回值，记录 null。缓存数量不超过容量。',{...info,evicted,moved:true});
         }
       }
     }
-    push([3],'执行完毕','所有操作执行完毕。返回值与每次调用一一对应；缓存仍可继续处理 get 和 put。',{final:true,cls:'t-dark'});
+    push(F[F.length - 1].hl.slice(),'执行完毕','所有操作执行完毕。返回值与每次调用一一对应；缓存仍可继续处理 get 和 put。',{final:true,cls:'t-dark'});
     return F;
   }
 });

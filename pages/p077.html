@@ -170,7 +170,7 @@ LC.register({
     }
 
     if(!stuck){
-      F.push({hl:[6,8], no:6, tag:'返回', cls:'t-dark',
+      F.push({hl:[8], tag:'返回', cls:'t-dark',
         msg:'整趟扫完，<code>i &gt; far</code> <b>一次都没发生</b>：每格轮到时都在蓝区内 → 全部格子（含终点第 ' + last + ' 格）都可达 → <b>return True</b> 🎉 贪心为什么不出错？任何真实跳法能到的格子都 ≤ 对应前缀算出的 far，所以"far 摸到终点"和"存在一条真路"完全等价。每格只看一次 O(n)、只记一个 far，空间 O(1)。',
         do: draw({nst:nst(null), mk:[], idxCls:{},
                   vars:{far:far, '终点':last, 结论:'畅通'}, hlv:['结论'], res:true})});

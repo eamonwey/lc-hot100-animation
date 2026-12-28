@@ -187,8 +187,8 @@ LC.register({
     }
 
     if(n === 0){
-      F.push({hl:[1,2,3,4,5,6,17], tag:'初始化', cls:'t-grey',
-        msg:'数字串是空的——一个键都没按。ans、path 已备好，但马上会撞上第 3 行的特判，看下一步。',
+      F.push({hl:[1,2], tag:'初始化', cls:'t-grey',
+        msg:'数字串是空的——一个键都没按。第 3 行会先检查空串，此时还没有创建 ans 和 path。',
         do: draw({hlK:null, nst:nst(-1), mk:[], pHtml:'<code>path</code> = []', stk:[], chips:[]})});
       F.push({hl:[3], ok:3, tag:'空串特判', cls:'t-grey',
         msg:'<code>digits</code> 为空：一个数字都没有，拼不出任何组合 → 直接 <b>return []</b>。不特判的话，dfs(0) 会立刻满足"每位都填完了"的条件，把空串 "" 误当成一个组合收进 ans——这是本题唯一容易踩的坑。',
@@ -323,7 +323,7 @@ class Solution:
       const varsOf = (i, m) => ({已处理位数: i, 组合长度: i, 队列长度: q.length, 本轮要出队: m == null ? '—' : m});
 
       if(n === 0){
-        F.push({hl: [3,4,5,6,7], tag: '初始化', cls: 't-grey',
+        F.push({hl: [3,4], tag: '初始化', cls: 't-grey',
           msg: '数字串是空的——一个键都没按。这一版用 BFS 队列：从空串出发逐层拼字母，但空串连第一层都没得拼。马上会撞上第 5 行的特判。',
           do: draw({hlK: null, q: [], vars: varsOf(0, null)})});
         F.push({hl: [5], ok: 5, tag: '空串特判', cls: 't-grey',

@@ -27,7 +27,7 @@ LC.register({
     {c:'green',  code:'p',    text:'阶段二从 head 出发，一步一步走'}
   ],
 
-  codeTitle: '跟着高亮读代码——阶段一 if 变<span style="color:var(--green)">绿</span>＝相遇；阶段二 while 变<span style="color:var(--green)">绿</span>＝p 和 meet 碰头，入口找到了。',
+  codeTitle: '跟着高亮读代码——阶段一 if 变<span style="color:var(--green)">绿</span>＝相遇；阶段二 while 变<span style="color:var(--red)">红</span>＝p 和 meet 碰头，入口找到了。',
 
   legend: [
     {c:'orange', text:'slow / meet'},
@@ -227,7 +227,7 @@ LC.register({
 
     guard = 0;
     while(p !== meet && guard++ < N + 10){
-      F.push({hl: [9], no: 9, tag: '阶段二·找入口', cls: 't-green',
+      F.push({hl: [9], ok: 9, tag: '阶段二·找入口', cls: 't-green',
         msg: '阶段二 <code>while p is not meet</code> 检查：p 在 ' + name(p) + '（下标 ' + idxOf(p) + '），meet 在 ' + name(meet) + '（下标 ' + idxOf(meet) + '）——还不是同一个节点 → <b>两人各走一步</b>。为什么这样必在入口会合？设头到入口 a 步、入口到相遇点 b 步、圈长 c，能推出 p 从头走 a 步、meet 从相遇点走 (c−b) 加若干自动抵消的整圈也正好 a 步——步调一致，入口见。',
         do: draw({ptr: ptrPM(), st: {[p]:'active', [meet]:'target'}, vars: varsPM()})});
       p = nx(p);
@@ -240,7 +240,7 @@ LC.register({
         do: draw({ptr: ptrPM(), st: {[p]:'active', [meet]:'target'}, vars: varsPM()})});
     }
 
-    F.push({hl: [9], ok: 9, tag: '再次相遇', cls: 't-green',
+    F.push({hl: [9], no: 9, tag: '再次相遇', cls: 't-green',
       msg: '<code>while p is not meet</code> 条件不成立：p（下标 ' + idxOf(p) + '）和 meet（下标 ' + idxOf(meet) + '）站上了<b>同一个节点</b>——按数学保证，<b>这里就是入环口</b>（画面染成金色）！道理：设头到入口 a 步、入口到相遇点 b 步、圈长 c，fast 追上 slow 时恰好多绕了 k 整圈，解出 <b>a = (k−1)·c + (c−b)</b>——p 从头走 a 步到入口，meet 从相遇点走 (c−b) 步加上自动抵消的整圈也正好 a 步，两针同步落地。',
       do: draw({ptr: ptrPM(), st: {[p]:'target'}, vars: varsPM()})});
 

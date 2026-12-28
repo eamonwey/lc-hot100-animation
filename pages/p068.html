@@ -161,7 +161,7 @@ LC.register({
         const empty = stack.length === 0;
         const topIx = empty ? -1 : stack[stack.length - 1];
         const okTop = !empty && chars[topIx] === pair[c];
-        F.push({hl:[8,10,11], ok: okTop ? 8 : undefined, no: okTop ? undefined : 8,
+        F.push({hl:[8], ok: okTop ? 8 : undefined, no: okTop ? undefined : 8,
           tag:'找对象', cls: okTop ? 't-green' : 't-red',
           msg: okTop
             ? '第 ' + (i + 1) + ' 个字符 <code>' + LCesc(c) + '</code> 是<b>右括号</b>，上门找对象：查配对表（下方高亮行），它需要 <code>' + LCesc(pair[c]) + '</code>；栈非空且栈顶 <code>' + LCesc(chars[topIx]) + '</code> 正好是它 → 8 行成立变绿。为什么只认栈顶？它只能闭合<b>最近</b>打开的那个括号，若栈顶是别的类型（如栈顶是 [ 来的却是 )）就是 ([)] 式交叉，直接判假。（栈空 / 对不上两种死法见预设 ]、(]、([)。）'

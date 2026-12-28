@@ -186,12 +186,12 @@ class Solution:
                       qStates:{['q' + (seq - 1)]:'just'}, vars:{minute:0, fresh:fresh}})});
         } else if(v0 === 1){
           fresh += 1;
-          F.push({hl:[7,8,11,12], ok:11, tag:'扫描计数', cls:'t-ink',
+          F.push({hl:[7,8,9,11,12], ok:11, tag:'扫描计数', cls:'t-ink',
             msg:'扫到 (' + i + ',' + j + ')：值是 1，新鲜橘子 → <code>fresh = ' + fresh + '</code>，先记个数。它现在还没资格进队列，要等火种烧到它的那一刻才入队。fresh 身兼两职：循环「还要不要继续烧」的开关 + 最后判 -1 的依据。',
             do: draw({mat: snap(), queue: qSnap(), states: rotSt({[rc(i,j)]:'active'}),
                       vars:{minute:0, fresh:fresh}})});
         } else {
-          F.push({hl:[7,8], no:9, tag:'扫描', cls:'t-ink',
+          F.push({hl:[7,8,9,11], no:11, tag:'扫描', cls:'t-ink',
             msg:'扫到 (' + i + ',' + j + ')：值是 0，空格——既不是火种也不是受害者，直接看下一格。',
             do: draw({mat: snap(), queue: qSnap(), states: rotSt(),
                       vars:{minute:0, fresh:fresh}})});

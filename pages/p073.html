@@ -187,7 +187,7 @@ class Solution:
     ];
     const pqLabels = (p, q) => (p === q ? {['' + p]:'p = q = ' + p} : {['' + p]:'p = ' + p, ['' + q]:'q = ' + q});
 
-    F.push({hl:[1,2,3,4,5,6], tag:'换算目标', cls:'t-grey',
+    F.push({hl:[1,3,4,5,6], tag:'换算目标', cls:'t-grey',
       msg:'先把"第 ' + kOrig + ' 大"翻译成下标语言：数组<b>升序</b>排好后，最大值站在 n−1 号位、第 2 大在 n−2 号位……所以第 ' + kOrig + ' 大就是下标 <b>n − k = ' + n + ' − ' + kOrig + ' = ' + k + '</b>（下方灰字也标着这个目标）。接下来的任务不是排序，而是每趟 partition 把搜索区间切成三段——<b>比基准小的 ｜ 等于基准的 ｜ 比基准大的</b>——再看目标下标 ' + k + ' 落在哪一段，只进那一段继续找，另外两段直接扔掉。',
       do: draw(snap())});
 
@@ -472,7 +472,7 @@ class Solution:
         }
         if(heap.length === kOrig && !filled){
           filled = true;
-          F.push({hl:[5], tag:'堆满 · 不变式生效', cls:'t-violet',
+          F.push({hl:[8], tag:'堆满 · 不变式生效', cls:'t-violet',
             msg:'堆正式装满 ' + kOrig + ' 个：{' + heap.join(', ') + '}。从这一刻起铁律生效——<b>堆里永远是"已扫元素中最大的 ' + kOrig + ' 个"</b>，堆顶 ' + heap[0] + ' = 它们中最小的 = 当前第 ' + kOrig + ' 大门槛。后面每个元素只做一件事：跟门槛打一场，赢了换顶，输了走人。',
             do: draw(snap())});
         }

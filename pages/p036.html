@@ -162,7 +162,7 @@ LC.register({
       do: draw({stack:[]})});
 
     const ans = T.root == null ? 0 : visit(T.root, [], []);
-    F.push({hl:[7], tag:'递归结束', cls:'t-dark',
+    F.push({hl:T.root == null ? [4] : [7], tag:'递归结束', cls:'t-dark',
       msg:(T.root == null
           ? '空树没有任何节点，深度为 <b>0</b> 🎉 递归一次都没进，出口直接就是答案。'
           : '根节点返回 <b>' + ans + '</b>——整棵树的最大深度 🎉 树上每个节点都标着各自的深度，从根往下每层 +1，<b>最深的那条链</b>就是答案的来源。') +

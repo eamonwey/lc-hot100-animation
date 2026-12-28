@@ -259,7 +259,7 @@ LC.register({
       do: draw({arr:snap(), states:doneSt({}), marks:[], vars:{i:i, l:l, r:r}})});
 
     const res = nums.slice();
-    F.push({hl:[15], tag:'完成 · 下一个排列', cls:'t-dark',
+    F.push({hl:[13], tag:'完成 · 下一个排列', cls:'t-dark',
       msg:'🎉 下一个排列 = <b>[' + LCesc(nums.join(', ')) + ']</b>' + (i >= 0
         ? '。口诀复盘：右找上坡定脚 i = ' + i + ' → 右找第一个大数交换（涨得刚好）→ 尾巴反转变最小（大得最少），三步合出"刚好大一号"。'
         : '。原数组纯降序已是最大排列，反转全数组绕回最小排列。') + '最多扫三遍、全程原地交换，时间 O(n)、空间 O(1)。',

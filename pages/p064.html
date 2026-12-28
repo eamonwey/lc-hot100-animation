@@ -207,7 +207,7 @@ LC.register({
     const stCheck = {};
     for(let t = 0; t < n; t++) stCheck[t] = 'muted';
     if(left < n) stCheck[left] = miss ? 'block' : 'target';
-    F.push({hl:[13,14,15], ok: miss ? 14 : undefined, no: miss ? undefined : 14,
+    F.push({hl:miss ? [13,14,15] : [13,14], ok: miss ? 14 : undefined, no: miss ? undefined : 14,
       tag:'验货', cls: miss ? 't-red' : 't-green',
       msg: miss
         ? (left === n

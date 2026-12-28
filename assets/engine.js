@@ -33,7 +33,7 @@ function parseListStr(str){
 }
 /* asStr=true(表单字段 str:true): 每格按字符串读入, 用于力扣的字符矩阵题(如 LC200 的 '1'/'0')。
    两种写法都能识别: 每行一串 "1,1,0", 或直接粘贴力扣的 [["1","1","0"],["1","0","0"]](整串写在一行也行) */
-function parseGridStr(str, asStr){
+function parseGridStr(str, asStr, keepEmptyLists = false){
   const s0 = String(str).trim();
   const cell = x => asStr ? String(x).trim().replace(/^["']|["']$/g, '')
                : (x == null || x === 'null' || x === 'None') ? null : (isNaN(Number(x)) ? String(x).trim() : Number(x));
@@ -44,10 +44,11 @@ function parseGridStr(str, asStr){
       if(Array.isArray(a) && a.every(r => Array.isArray(r))) rows = a.map(r => r.map(cell));
     }catch(e){}
   }
-  if(!rows) rows = s0.split(/\n|;/).map(line =>
+  if(!rows) rows = s0.split(/\n|;/).filter(line => line.trim()).map(line =>
     line.replace(/[\[\]]/g, '').split(/[,\s，]+/).filter(x => x !== '').map(cell)
   );
-  rows = rows.filter(r => r.length);
+  // 合并 K 条链表时，显式的 [] 也参与配对。
+  if(!keepEmptyLists) rows = rows.filter(r => r.length);
   overCap(rows.length);
   rows.forEach(r => overCap(r.length));
   return rows;
@@ -326,6 +327,10 @@ function boot(){
   /* ---------- 测试用例表单 ---------- */
   const form = cfg.form || [];
   const inputEls = {};
+  function gridText(f, rows){
+    if(f.pyType === 'lists' && rows.some(row => !row.length)) return JSON.stringify(rows);
+    return rows.map(row => joinVal(row)).join('\n');
+  }
   form.forEach(f => {
     const lab = document.createElement('span');
     lab.className = 'fin-lab'; lab.textContent = f.label || f.key;
@@ -335,7 +340,7 @@ function boot(){
       el = document.createElement('textarea');
       el.className = 'fin-area';
       el.rows = Math.min(6, (f.def || []).length + 1);
-      el.value = (f.def || []).map(row => row.join(',')).join('\n');
+      el.value = gridText(f, f.def || []);
       el.style.maxWidth = '320px';
     } else {
       el = document.createElement('input');
@@ -375,7 +380,7 @@ function boot(){
         const f = form.find(x => x.key === k);
         const el = inputEls[k];
         if(!el) continue;
-        if(f.type === 'grid') el.value = p.values[k].map(r => r.join(',')).join('\n');
+        if(f.type === 'grid') el.value = gridText(f, p.values[k]);
         else if(f.type === 'num') el.value = p.values[k];
         else if(f.type === 'json' || f.type === 'randlist' || f.type === 'strlist') el.value = JSON.stringify(p.values[k]);
         else if(f.type === 'str') el.value = p.values[k];
@@ -398,7 +403,7 @@ function boot(){
         input[f.key] = v;
       }
       else if(f.type === 'str') input[f.key] = el.value;
-      else if(f.type === 'grid') input[f.key] = LC.parseGridStr(el.value, f.str === true);
+      else if(f.type === 'grid') input[f.key] = LC.parseGridStr(el.value, f.str === true, f.pyType === 'lists');
       else if(f.type === 'strlist') input[f.key] = LC.parseArrStr(el.value);
       else if(f.type === 'json') input[f.key] = JSON.parse(el.value);
       else if(f.type === 'list' || f.type === 'tree') input[f.key] = LC.parseListStr(el.value);
@@ -591,7 +596,7 @@ function boot(){
   function resetToDefaults(){
     for(const f of form){
       const el = inputEls[f.key];
-      if(f.type === 'grid') el.value = (f.def || []).map(r => r.map(x => (x == null ? 'null' : x)).join(',')).join('\n');
+      if(f.type === 'grid') el.value = gridText(f, f.def || []);
       else if(f.type === 'num' || f.type === 'str') el.value = f.def;
       else if(f.type === 'json' || f.type === 'randlist' || f.type === 'strlist') el.value = JSON.stringify(f.def);
       else el.value = joinVal(f.def);

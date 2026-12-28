@@ -305,7 +305,7 @@ LC.register({
         if(i < N - 1){
           const descStates = {};
           for(let j = 0; j <= i; j++) descStates['n' + j] = (j === i) ? 'active' : 'in';
-          F.push({hl:[5], no:3, tag:'下探 · 推迟', cls:'t-blue',
+          F.push({hl:[3,5], no:3, tag:'下探 · 推迟', cls:'t-blue',
             msg:'进入 <code>reverseList(节点' + hs[i] + ')</code>：既不是 None 也不是尾节点 → 出口不成立。' +
                 '本层<b>一根箭头都不动</b>，把"反转 节点' + hs[i] + ' 后面那一截"整包丢给下一层（第 5 行），自己这层压进调用栈原地等待（蓝色＝在栈里排队）。' +
                 '画面验证一下：栈长高了，链表的箭头一根没变——这就是"推迟"。',
@@ -375,8 +375,8 @@ LC.register({
 
       const allDone = {};
       nodes.forEach(n => { allDone[n.key] = 'done'; });
-      F.push({hl:[8], tag:'递归结束', cls:'t-dark',
-        msg:'🎉 最外层 <code>reverseList(节点' + hs[0] + ')</code> 返回 newHead = 节点' + hs[N - 1] +
+      F.push({hl:N === 1 ? [4] : [8], tag:'递归结束', cls:'t-dark',
+        msg:N === 1 ? '只有一个节点，直接返回 head，链表无需反转。' : '🎉 最外层 <code>reverseList(节点' + hs[0] + ')</code> 返回 newHead = 节点' + hs[N - 1] +
             '，所有箭头全部掉头：<b>' + hs.slice().reverse().join('→') + '</b>。' +
             '复盘：下探阶段一根箭头都没动，反转全部发生在<b>回溯阶段</b>——这就是"递归版＝把反转推迟到回溯"的含义。' +
             '时间 O(n)；调用栈最深 n 层，空间 O(n)，比迭代版的 O(1) 费内存。',

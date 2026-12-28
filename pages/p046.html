@@ -207,7 +207,7 @@ LC.register({
           })});
         return null;
       }
-      F.push({hl:[4,5], no:4, tag:'进入一段', cls:'t-blue',
+      F.push({hl:[4], no:4, tag:'进入一段', cls:'t-blue',
         msg:'开始建一段子树：中序段 <code>ino[' + iLo + '..' + iHi + ']</code> = ' + segStr(ino, iLo, iHi) +
             '，共 ' + (iHi - iLo + 1) + ' 个数 → 对应前序段 ' + segStr(pre, pLo, pHi) + '（同样是 ' + (iHi - iLo + 1) + ' 个）。为什么两段个数必然相等？它们是<b>同一批节点</b>排的两次队：一次按"根左右"、一次按"左根右"。画面：两排数组里的蓝色格子就是当前段，接下来在这一小段里重复"点根 → 切分"两板斧。',
         do: draw({
@@ -302,7 +302,7 @@ LC.register({
       finIno.add(mid);
       finNode.add(kk);
       const isTop = d === 0;
-      F.push({hl:[10, 11], tag: isTop ? '构造完成' : '本段返回', cls: isTop ? 't-dark' : 't-green',
+      F.push({hl:isTop ? [10,11] : [10], tag: isTop ? '构造完成' : '本段返回', cls: isTop ? 't-dark' : 't-green',
         msg: isTop
           ? '🎉 <code>return root</code>：整棵树建好了！复盘套路：每个节点只做两件事——<b>前序段首点根</b>、<b>中序找根切两半</b>，剩下的交给递归；根节点就是最开始那个 ' + escV(ino.length ? pre[0] : '') + '。对照画面：每个节点都各就各位，没有任何猜的成分，所以答案唯一。'
           : '以 <b>' + escV(rootVal) + '</b> 为根的子树完整建好（左右孩子都挂牢），<code>return</code> 交给上一层挂接——递归就是这样一层层"完工上交"。',

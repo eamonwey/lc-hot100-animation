@@ -187,7 +187,7 @@ class Solution:                      # 校验驱动: 模拟评测器按序调用
       vars:{'len(lo)':lo.length, 'len(hi)':hi.length, out:outTxt()}, hlv:[]
     }, extra);
 
-    F.push({hl:[1,3,4,5,6,17,18,19], tag:'开始', cls:'t-grey',
+    F.push({hl:[1,3,17,18,19], tag:'开始', cls:'t-grey',
       msg:'数字不断流入，随时可能被问中位数；每次全排序要 O(n log n)，太亏。方案是<b>对顶堆</b>：lo 是大顶堆、装<b>较小的一半</b>，hi 是小顶堆、装<b>较大的一半</b>，全程守住两条铁律——① lo 里的数全部 ≤ hi 里的数（接缝对齐）；② lo 至多比 hi 多 1 个（中间票归 lo）。做到这两条，中位数就永远待在两个堆顶上，O(1) 可取。评测器按 ops 列表逐条调用（下方驱动循环已高亮），out 逐条记录返回值。',
       do: draw(snap())});
 
@@ -434,7 +434,7 @@ class Solution:                  # 校验驱动: 模拟评测器按 ops 序列�
         if(o.res !== undefined) v.result(o.res, {label:'中位数'});
       };
 
-      F.push({hl:[1,2,3,17,18,19], tag:'开始', cls:'t-grey',
+      F.push({hl:[1,17,18,19], tag:'开始', cls:'t-grey',
         msg:'换官方题解的方法一：所有数放进一个<b>始终从小到大有序</b>的数组 arr——"有序"是本解法的核心不变式，谁也不能破坏。addNum 分两步：手写二分找插入点（O(log n)），再整体挪位插进去（O(n)，软肋）；findMedian 直接读正中间那 1~2 格，O(1)。评测器按 ops 列表逐条调用（下方驱动循环已高亮），out 逐条记录返回值。',
         do: draw({cells:[], vars:{out:'[]'}})});
 

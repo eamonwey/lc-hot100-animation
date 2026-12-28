@@ -47,7 +47,7 @@ LC.register({
     {q:'n = len(q) 忘了写会怎样？',
      a:'队列会边弹边长，孩子混进本层，"最后一个"就永远算不准。先拍死 n，本轮 for 只弹 n 个，孩子全留给下一轮——这就是分层的关键（和 P040 同款技巧）。'},
     {q:'空树 / 单节点呢？',
-     a:'空树在第 5 行直接 return []；单节点只有一层，n = 1、i = 0 = n-1 成立，根自己就是右视图 [根值]。'}
+     a:'空树在第 5 行通过判断，第 6 行返回 []；单节点只有一层，n = 1、i = 0 = n-1 成立，根自己就是右视图 [根值]。'}
   ],
 
   complexity: '时间 O(n)（每节点进出队各一次）　·　空间 O(w)（队列最宽一层，最坏 O(n)）',
@@ -162,7 +162,7 @@ class Solution:
       msg:'站在树右侧往左看，同一层的节点会互相遮挡，只有<b>最靠右</b>的那个露出来——把每层这个「幸存者」从上到下记下来就是答案。做法 = 层序遍历 + 一个小心思：队列一轮弹完整一层，弹到<b>本层最后一个</b>时把它的值记进 ans。画面上紫色就是被选中的「本层最后一个」。',
       do: draw({q:[], done:[], view:[], ansText: ansText()})});
 
-    F.push({hl:[5,6], ok: T.root == null ? 5 : undefined, no: T.root != null ? 5 : undefined,
+    F.push({hl:T.root == null ? [5,6] : [5], ok: T.root == null ? 5 : undefined, no: T.root != null ? 5 : undefined,
       tag:'根检查', cls: T.root == null ? 't-green' : 't-blue',
       msg: T.root != null
         ? '第 5 行 <code>not root</code> 不成立 → 树有货，开工。这一行是给空树兜底的：不判的话，下一行 <code>deque([root])</code> 会把 None 塞进队列，后面代码直接崩。（第 6 行的 <code>return []</code> 就是空树的出口）'
@@ -222,7 +222,7 @@ class Solution:
 
         const hasL = byKey[k].left != null, hasR = byKey[k].right != null;
         if(hasL) q.push(byKey[k].left);
-        F.push({hl:[15,16], ok: hasL ? 15 : undefined, no: hasL ? undefined : 15,
+        F.push({hl:hasL ? [15,16] : [15], ok: hasL ? 15 : undefined, no: hasL ? undefined : 15,
           tag:'左孩子', cls: hasL ? 't-blue' : 't-grey',
           msg: hasL
             ? '第 15 行：' + nm(k) + ' 有左孩子 ' + nm(byKey[k].left) + ' → 排到<b>队尾</b>。左孩子自己哪怕"长得再靠左"，也是第 ' + (d + 1) + ' 层的候选——它属不属于右视图，轮到下一层用同样的办法判，这一层不做主。'
@@ -230,11 +230,11 @@ class Solution:
           do: draw({q: q.slice(), done: snapDone(), view: snapView(), cur: k, lastTag: isLast,
                     vars:{层:d, i:i, n:n}, ansText: ansText()})});
         if(hasR) q.push(byKey[k].right);
-        F.push({hl:[17,18], ok: hasR ? 17 : undefined, no: hasR ? undefined : 17,
+        F.push({hl:hasR ? [17,18] : [17], ok: hasR ? 17 : undefined, no: hasR ? undefined : 17,
           tag:'右孩子', cls: hasR ? 't-blue' : 't-grey',
           msg: hasR
             ? '第 17 行：右孩子 ' + nm(byKey[k].right) + ' 同样排到队尾，属于第 ' + (d + 1) + ' 层——注意入队顺序永远是先左后右，这维持着「同层从左到右」的队列次序。' + nm(k) + ' 三件事做完，标绿退休。'
-            : '第 17 行：右孩子也没有 → ' + nm(k) + ' 是叶子，两个孩子都不入队，标绿收工。它这一支彻底结束。',
+            : '第 17 行：' + nm(k) + ' 没有右孩子，跳过第 18 行。' + (hasL ? '左孩子已入队。' : '这是叶子节点，队列不变。'),
           do: draw({q: q.slice(), done: snapDone(), view: snapView(), cur: k, lastTag: isLast,
                     vars:{层:d, i:i, n:n}, ansText: ansText()})});
         doneSet.add(k);

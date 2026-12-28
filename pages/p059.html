@@ -29,7 +29,7 @@ LC.register({
   ],
 
   codeTitle: '跟着高亮读代码——第 7 行变<span style="color:var(--green)">绿</span>＝出界/对不上（此路不通），' +
-             '变<span style="color:var(--red)">红</span>＝格子合法且字母对上；第 12 行紫色＝回溯擦章恢复。',
+             '变<span style="color:var(--red)">红</span>＝格子合法且字母对上；第 12 行恢复格子，步骤标签为紫色时表示这条路没找到答案。',
 
   idea: '走过的格子立刻盖章 #，四方向递归；返回前必须擦章恢复现场——让每次尝试都从"干净的棋盘"出发。',
 
@@ -199,7 +199,7 @@ LC.register({
       for(let d = 0; d < 4 && !got; d++){
         const ni = i + dirs[d][0], nj = j + dirs[d][1];
         const nxt = (k + 1 < word.length) ? LCesc(word[k + 1]) : '（已到词尾）';
-        F.push({hl:[10,11], tag:'四方向尝试', cls:'t-ink',
+        F.push({hl:d < 2 ? [10] : [11], tag:'四方向尝试', cls:'t-ink',
           msg:(d === 0
             ? '站在 (' + i + ',' + j + ')，要给 <code>word[' + (k + 1) + ']=' + nxt + '</code> 找下一个格子：下、上、右、左四方向挨个试。顺序完全不影响正确性——四个方向反正都会被问到，顺序只决定谁先被试、找到得早还是晚，答案对错与它无关。第 10~11 行用 <code>or</code> 把四个递归串起来：任何一边走通就短路收工。先试[<b>' + dirs[d][2] + '</b>]。'
             : '[<b>' + dirs[d - 1][2] + '</b>]方向返回 False——那个邻居出界、盖着 # 或字母对不上，不是好路。换[<b>' + dirs[d][2] + '</b>]：递归 <code>dfs(' + ni + ',' + nj + ',' + (k + 1) + ')</code>，k 从 ' + k + ' 前进到 ' + (k + 1) + '。四方向里只要有一个走通就赢。'),
@@ -228,7 +228,7 @@ LC.register({
     for(let i = 0; i < m && !winOrder; i++){
       for(let j = 0; j < n && !winOrder; j++){
         const hit0 = board[i][j] === word[0];
-        F.push({hl:[14,15,16], ok: hit0 ? 16 : undefined, no: hit0 ? undefined : 16,
+        F.push({hl:hit0 ? [14,15,16] : [14,15,16,7,8], no: hit0 ? undefined : 16,
           tag: hit0 ? '选中起点' : '换起点', cls: hit0 ? 't-green' : 't-ink',
           msg: hit0
             ? '起点扫描到 (' + i + ',' + j + ')：字母 <code>' + LCesc(board[i][j]) + '</code> 正好是单词开头 <code>' + LCesc(word[0]) + '</code> → 值得进场，调 <code>dfs(' + i + ',' + j + ',0)</code> 出发！起点必须遍历整个网格，因为答案路的第一个字母可能藏在任何角落。'
@@ -237,7 +237,7 @@ LC.register({
         if(hit0){
           tried++;
           if(dfs(i, j, 0)){
-            F.push({hl:[16,17], ok:17, tag:'找到答案', cls:'t-green',
+            F.push({hl:[16,17], ok:16, tag:'找到答案', cls:'t-green',
               msg:'<code>dfs(' + i + ',' + j + ',0)</code> 返回 <b>True</b> → 第 17 行 <code>return True</code> ✅ 绿色路线就是答案：<b>' + winOrder.map(k => '(' + k + ')').join('→') + '</b>。路上盖的章已逐一擦净，棋盘和进来时一模一样；外层双重循环立即收工，后面的起点看都不看。',
               do: draw({mat:snapB(), st:winSt(), wst:wst(word.length), wm:[], pTxt:pTxt(word.length), stk:[], vars:{i:'—', j:'—', k:word.length}, res:true})});
           }
@@ -245,7 +245,7 @@ LC.register({
       }
     }
 
-    F.push({hl:[17,18], ok: winOrder ? 17 : undefined, no: winOrder ? undefined : 18,
+    F.push({hl:winOrder ? [17] : [18], ok: winOrder ? 17 : undefined, no: winOrder ? undefined : 18,
       tag:'总结', cls:'t-dark',
       msg: winOrder
         ? '🎉 正式尝试了 ' + tried + ' 个起点，第一个成功的就让 <code>exist</code> 返回 True——起点顺序只决定谁先被找到，不影响成败。回溯三步曲最后背一遍：<b>盖章 # → 四方向递归 → 擦章恢复</b>。复杂度 O(mn·3^L)：起点 mn 个，路上每步至多 3 个新方向（来路盖着 #，注定走不通）。第 18 行 <code>return False</code> 是全部起点失败的兜底，这局轮不到它。'

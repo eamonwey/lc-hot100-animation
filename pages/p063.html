@@ -214,7 +214,7 @@ LC.register({
 
     const found = trace(target, '', true);
 
-    F.push({hl:[9,14], ok: found ? 9 : undefined, no: found ? undefined : 14,
+    F.push({hl:found ? [9] : [14], ok: found ? 9 : undefined, no: found ? undefined : 14,
       tag:'总结', cls:'t-dark',
       msg:(found
         ? '第 9 行 <code>return True</code> 收工。套路复盘三步：<b>①确认拉直后有序（行内升序 + 行末 &lt; 下行行首）→ ②标准一维二分 → ③取值时用 mid//n、mid%n 换算回行列</b>。要是 target 不在矩阵里（预设 target=4 可看全过程），区间会一路缩空 → 第 14 行 <code>return False</code>。'

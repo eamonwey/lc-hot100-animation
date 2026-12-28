@@ -28,7 +28,7 @@ LC.register({
     {c:'green',  code:'ans',  text:'凑齐的组合'}
   ],
 
-  codeTitle: '跟着高亮读代码——<code>left == 0</code> 变<span style="color:var(--green)">绿</span>＝凑齐了、收集答案；剪枝行变<span style="color:var(--red)">红</span>＝超过 target 或没数可挑，这条路放弃。',
+  codeTitle: '跟着高亮读代码——<code>left == 0</code> 变<span style="color:var(--green)">绿</span>＝凑齐了、收集答案；第 9 行变<span style="color:var(--green)">绿</span>＝超过 target 或没数可挑，这条路放弃。',
 
   legend: [
     {c:'orange', text:'正在选的候选数'},
@@ -161,7 +161,7 @@ LC.register({
       }
       if(i === n || left < 0){
         const over = left < 0;
-        F.push({hl:[9,10], no:9, tag: over ? '超了→剪枝' : '没数可挑', cls: over ? 't-red' : 't-grey',
+        F.push({hl:[9,10], ok:9, tag: over ? '超了→剪枝' : '没数可挑', cls: over ? 't-red' : 't-grey',
           msg: over
             ? 'left = ' + left + ' &lt; 0：path = [' + path.join(', ') + '] 的和已经<b>超过 target = ' + target + '</b>。候选全是正数，再往下选只会让 left 更负、绝无"后面捞回来"的可能 → <b>剪枝</b>，这条支路整段放弃 ✂。放心砍：被砍的子树里不可能藏任何答案，剪枝不会漏解。'
             : 'i = ' + i + '：下标越过最后一个候选（共 ' + n + ' 个），left = ' + left + ' 还没凑够——这条路走到头也没有答案，空手返回。这和 left &lt; 0 的"中途砍断"不同，属于把候选试完的自然结束。',

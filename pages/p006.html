@@ -228,23 +228,25 @@ LC.register({
                       vars:{i:i, l:l, r:r, s:0, '组数':res.length}})});
           while(l < r && nums[l] === nums[l + 1]){
             l++;
-            F.push({hl:[17], ok:17, tag:'左针跳重', cls:'t-blue',
-              msg:'<code>nums[l] = ' + nums[l] + '</code> 还是老值 → l 跳到 <b>' + l + '</b>，连续同值就连续跳，直到下一格换值为止。踩坑提醒：跳重循环里带着 <code>l &lt; r</code> 护栏——极端情况（如 [0,0,0,0]）两针会一路互相贴上，没这道护栏 l 就冲出数组了。',
+            const again = l < r && nums[l] === nums[l + 1];
+            F.push({hl:[17], ok:again ? 17 : undefined, no:again ? undefined : 17, tag:'左针跳重', cls:'t-blue',
+              msg:(again ? '移动后再次判断，仍有重复。' : '移动后再次判断，循环条件已不成立。') + '<code>nums[l] = ' + nums[l] + '</code> 还是老值 → l 跳到 <b>' + l + '</b>，连续同值就连续跳，直到下一格换值为止。踩坑提醒：跳重循环里带着 <code>l &lt; r</code> 护栏——极端情况（如 [0,0,0,0]）两针会一路互相贴上，没这道护栏 l 就冲出数组了。',
               do: draw({states:stAt(i, l, r, true), marks:mk(i, l, r), resTxt:resHtml(),
                         vars:{i:i, l:l, r:r, s:0, '组数':res.length}})});
           }
 
           const dupR = l < r && nums[r] === nums[r - 1];
           F.push({hl:[18], ok: dupR ? 18 : undefined, no: dupR ? undefined : 18, tag:'去重③', cls:'t-blue',
-            msg: dupR
+            msg: l >= r ? '两针已经相遇，l &lt; r 不成立，右针无需再查重。' : dupR
               ? '上一格 <code>nums[r-1] = ' + nums[r - 1] + '</code> 和刚用的 <code>' + nums[r] + '</code> 相同 → 刚记录的组里右数已用过这个值，r 继续左移，把右数的重影也甩干净。'
               : '上一格 <code>nums[r-1] = ' + (r - 1 > i ? nums[r - 1] : '—') + '</code> 和刚用的 <code>' + nums[r] + '</code> 不同 → 右数没有重影，r 原地待命。左右各查一个邻居就够：排序后同值必然连成一片，看完邻居就等于看完了全部。',
             do: draw({states:stAt(i, l, r, true), marks:mk(i, l, r), resTxt:resHtml(),
                       vars:{i:i, l:l, r:r, s:0, '组数':res.length}})});
           while(l < r && nums[r] === nums[r - 1]){
             r--;
-            F.push({hl:[18], ok:18, tag:'右针跳重', cls:'t-blue',
-              msg:'<code>nums[r] = ' + nums[r] + '</code> 还是老值 → r 跳到 <b>' + r + '</b>，和左针一样把连续同值一口气跳完。同样有 <code>l &lt; r</code> 护栏兜底：两针贴上就停，绝不越过界——跳重永远只甩掉"用过的重影"，不碰任何新组合。',
+            const again = l < r && nums[r] === nums[r - 1];
+            F.push({hl:[18], ok:again ? 18 : undefined, no:again ? undefined : 18, tag:'右针跳重', cls:'t-blue',
+              msg:(again ? '移动后再次判断，仍有重复。' : '移动后再次判断，循环条件已不成立。') + '<code>nums[r] = ' + nums[r] + '</code> 还是老值 → r 跳到 <b>' + r + '</b>，和左针一样把连续同值一口气跳完。同样有 <code>l &lt; r</code> 护栏兜底：两针贴上就停，绝不越过界——跳重永远只甩掉"用过的重影"，不碰任何新组合。',
               do: draw({states:stAt(i, l, r, true), marks:mk(i, l, r), resTxt:resHtml(),
                         vars:{i:i, l:l, r:r, s:0, '组数':res.length}})});
           }
@@ -258,7 +260,7 @@ LC.register({
       }
 
       F.push({hl:[9], no:9, tag:'此基准收网', cls:'t-grey',
-        msg:'<code>l = r = ' + l + '</code>，两针碰头 → 基准 <code>nums[i] = ' + nums[i] + '</code> 能配的组合已全部找完，目前累计 <b>' + res.length + '</b> 组。轮到下一个基准，重复"去重① → 张网 → 夹逼 → 去重②③"的全流程——外层 i 一圈、内层两针最多扫一遍，这就是 O(n²) 的来历。',
+        msg:'<code>l = ' + l + '，r = ' + r + '</code>，两针已经相遇或交错 → 基准 <code>nums[i] = ' + nums[i] + '</code> 能配的组合已全部找完，目前累计 <b>' + res.length + '</b> 组。轮到下一个基准，重复"去重① → 张网 → 夹逼 → 去重②③"的全流程——外层 i 一圈、内层两针最多扫一遍，这就是 O(n²) 的来历。',
         do: draw({states:stAt(i, l, r), marks:mk(i, l, r), resTxt:resHtml(),
                   vars:{i:i, l:l, r:r, s:'—', '组数':res.length}})});
     }

@@ -254,7 +254,7 @@ LC.register({
       }
       while(lev.length && lev[lev.length - 1] == null) lev.pop();
     }
-    F.push({hl:[8], tag:'翻转完成', cls:'t-dark',
+    F.push({hl:T.root == null ? [4] : [8], tag:'翻转完成', cls:'t-dark',
       msg: T.root == null
         ? '🎉 空树翻转还是空树，返回 None——出口一行就收工。'
         : '🎉 整棵树翻好了！左图是原树、右图是镜像——对比看：每个节点的左右子树都换了边，根 ' + valOf(T.root) + ' 原地不动。层序输出 <b>' +

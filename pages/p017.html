@@ -30,7 +30,7 @@ LC.register({
   ],
 
   codeTitle: '跟着高亮读代码——while 那行变<span style="color:var(--green)">绿</span>＝该搬家；' +
-             '第二轮的 if 变<span style="color:var(--red)">红</span>＝这个位置对不上号，答案就是它的下标 +1。',
+             '第二轮的 if 变<span style="color:var(--green)">绿</span>＝这个位置对不上号，答案就是它的下标 +1。',
 
   legend: [
     {c:'green',  text:'对号入座的格子'},
@@ -195,8 +195,8 @@ LC.register({
 
     for(let i = 0; i < n; i++){
       const bad = nums[i] !== i + 1;
-      F.push({hl:[9], ok: bad ? undefined : 9, no: bad ? 9 : undefined,
-        tag:'验收', cls: bad ? 't-red' : 't-green',
+      F.push({hl:[9], ok: bad ? 9 : undefined, no: bad ? undefined : 9,
+        tag:'验收', cls: bad ? 't-green' : 't-blue',
         msg: bad
           ? '下标 ' + i + ' 住的是 <code>' + LCesc(nums[i]) + '</code> ≠ ' + (i + 1) +
             ' ✗ ——值 ' + (i + 1) + ' 的家（下标 ' + i + '）被别人占着，说明它压根没出现过。答案就是它！'

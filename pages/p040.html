@@ -48,7 +48,7 @@ LC.register({
     {q:'和递归 DFS 比呢？',
      a:'DFS 也能按"深度 = 下标"塞进对应层，但写法绕。BFS 天然按层出队，是最直接的思路；时空都是 O(n)。'},
     {q:'空树呢？',
-     a:'第 5 行 <code>if not root</code> 直接返回 []——队列都没必要建。'}
+     a:'第 5 行 <code>if not root</code> 成立，第 6 行返回 []——队列都没必要建。'}
   ],
 
   complexity: '时间 O(n)（每个节点入队、出队各一次）　·　空间 O(n)（队列最宽时约一层，最多 n/2 个）',
@@ -161,7 +161,7 @@ class Solution:
     F.push({hl:[1,3,4], tag:'读题', cls:'t-grey',
       msg:'层序遍历 = 像<b>点名</b>一样从上到下、每层从左到右，逐层收集节点值。武器是<b>队列</b>（右端进、左端出）：处理完一个节点，就把它的两个孩子追加到队尾——先发现的孩子排前面，下一层的顺序天然从左到右，不会乱。下面盯住队列面板：队首从左边弹走，孩子从右边挤进来。',
       do: draw({q: [], done: []})});
-    F.push({hl:[5,6], no: T.root != null ? 5 : undefined, ok: T.root == null ? 5 : undefined,
+    F.push({hl:T.root == null ? [5,6] : [5], no: T.root != null ? 5 : undefined, ok: T.root == null ? 5 : undefined,
       tag:'根检查', cls: T.root != null ? 't-blue' : 't-green',
       msg: T.root != null
         ? '<code>if not root</code> 检查：根存在，条件不成立 → 树有货，继续建队列。这行是给空树留的后门：空树连队列都不用建，直接走第 6 行 <code>return []</code>。先在门口排除边界，主循环里就不用到处判空。'

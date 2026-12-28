@@ -29,8 +29,8 @@ LC.register({
     {c:'violet', code:'回溯',      text:'此路不通 → 拿走皇后恢复现场'}
   ],
 
-  codeTitle: '跟着高亮读代码——第 11 行变<span style="color:var(--red)">红</span>＝三本账查出冲突、跳过；' +
-             '橙＝放置并递归下一行；紫＝回溯拿走皇后；第 8 行变<span style="color:var(--green)">绿</span>＝n 行全放好，收集一个解。',
+  codeTitle: '跟着高亮读代码——第 11 行变<span style="color:var(--green)">绿</span>＝三本账查出冲突、跳过；' +
+             '橙色步骤标签表示放置，紫色表示回溯拿走皇后；第 8 行变<span style="color:var(--green)">绿</span>＝n 行全放好，收集一个解。',
 
   idea: '逐行放皇后（行冲突被结构消灭），列和对角线用三个集合记账：同一条主对角线 r−c 是定值、副对角线 r+c 是定值——O(1) 就知道一格安不安全。',
 
@@ -179,7 +179,7 @@ LC.register({
           hit2 ? '副对角线 ' + (r + c) + ' 被占' : ''
         ].filter(Boolean).join('、');
         if(hitC || hit1 || hit2){
-          F.push({hl: merged ? [16,17,10,11,12] : [10,11,12], no:12, tag:'冲突·跳过', cls:'t-red',
+          F.push({hl: merged ? [16,17,10,11,12] : [10,11,12], ok:11, tag:'冲突·跳过', cls:'t-red',
             msg: merged + '试 c=' + c + '：<b>' + reasons + '</b>——皇后横竖斜都能打，' +
                 (hitC
                   ? (function(){ for(let rr = 0; rr < r; rr++) if(grid[rr][c] === 'Q') return '同列的 <b>Q(' + rr + ',' + c + ')</b>'; return '已占的列'; })()
@@ -193,7 +193,7 @@ LC.register({
         }
         col.add(c); d1.add(r - c); d2.add(r + c);
         grid[r][c] = 'Q';
-        F.push({hl: merged ? [16,17,13,14,15] : [13,14,15], tag:'放置·递归', cls:'t-orange',
+        F.push({hl: merged ? [16,17,10,11,13,14,15] : [10,11,13,14,15], no:11, tag:'放置·递归', cls:'t-orange',
           msg: merged + 'c=' + c + ' 三本账都干净 → 放！先把三条攻击线写进账本：col 收下列 ' + c + '、d1 收下 r−c=' + (r - c) + '、d2 收下 r+c=' + (r + c) + '（r−c 可能是负数——负数同样是合法的"线号"），再放上橙色 <b>Q(' + r + ',' + c + ')</b>。账本记的是<b>整条线</b>而不是单个格子：今后任何格子只要踩到这三条线之一就会被拦下。随后递归 <code>dfs(r=' + (r + 1) + ')</code> 去摆下一行。',
           do: draw({mat:snapB(), st:stOf({[r + ',' + c]:'active'}), glab:' · 当前行 r=' + r + '，刚放 (' + r + ',' + c + ')',
                     col:sCol(), d1:sD1(), d2:sD2(), stk:stack.slice(), sst:{[id]:'active'}})});

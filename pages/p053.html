@@ -29,7 +29,7 @@ LC.register({
     {c:'red',    code:'✗',     text:'走断了 / 查询失败'}
   ],
 
-  codeTitle: '跟着高亮读代码——查不到的字符那行变<span style="color:var(--red)">红</span>＝走断（查不到），return 行变<span style="color:var(--green)">绿</span>＝查询成功。最下面的 class Solution 是校验驱动：模拟评测器按 ops 序列逐条调用（LeetCode 上答案类名是 Trie）。',
+  codeTitle: '跟着高亮读代码——第 12 或 18 行的 <code>not in</code> 成立时变绿，表示缺少这个字符，查询返回 False。第 14 或 20 行变<span style="color:var(--green)">绿</span>＝查询成功。最下面的 class Solution 是校验驱动：模拟评测器按 ops 序列逐条调用（LeetCode 上答案类名是 Trie）。',
 
   legend: [
     {c:'orange', text:'cur 当前节点'},
@@ -252,7 +252,7 @@ class Solution:                          # 校验驱动: 模拟评测器按操�
           cur = cur.byCh[ch];
         } else {
           dead = true;
-          F.push({hl: wantEnd ? [11,12] : [17,18], no: wantEnd ? 12 : 18, tag:'走断了', cls:'t-red',
+          F.push({hl: wantEnd ? [11,12] : [17,18], ok: wantEnd ? 12 : 18, tag:'走断了', cls:'t-red',
             msg:'第 ' + (ci + 1) + ' 个字符 <b>' + LCesc(ch) + '</b>：cur 的儿子表里<b>没有</b>它——树里根本不存在这条前缀路，后面的字符不必再看，直接 <b>return False</b>。search 和 startsWith 在这一步待遇完全一样：路断了，一切免谈。',
             do: draw({lay:kLayout(trie), tst:tst(cur), tags:snapTags(), word, wlabel:LCesc(w),
                       wst:{[ci]:'block'}, mk:mkCh(ci), opLabel, curName:nodeName(cur), outStr:JSON.stringify(out)})});
@@ -283,7 +283,7 @@ class Solution:                          # 校验驱动: 模拟评测器按操�
       }
     }
 
-    F.push({hl:[1,2,3,22,23,24], tag:'开始', cls:'t-grey',
+    F.push({hl:[1,22,23,24], tag:'开始', cls:'t-grey',
       msg:'先立住比喻：前缀树像一本<b>按首字符分架的字典</b>——根不代表任何字符，从根往下每走一条边就多拼一个字符，一条根到节点的路径就是一个前缀，公共前缀只存一份。三个方法共用同一套走法：insert 边走边把缺的路补上，search 走到头还要<b>验词尾标记 end</b>（是完整单词才算数），startsWith 走通就算成功。此刻树还没建（画布上只有状态面板），评测器马上按 ops 列表逐条调用——最下面高亮的就是驱动循环，跟着每条操作看这棵树怎么长。',
       do: draw({lay:EMPTY, opLabel:'—', curName:'—', outStr:'[]'})});
 
@@ -296,7 +296,7 @@ class Solution:                          # 校验驱动: 模拟评测器按操�
         Object.keys(tags).forEach(k => delete tags[k]);
         tags.r = {text:'根', cls:'mq'};
         out.push(null);
-        F.push({hl:[25,26], tag:'创建 Trie', cls:'t-blue',
+        F.push({hl:[25,26,2,3], tag:'创建 Trie', cls:'t-blue',
           msg:'第 ' + (oi + 1) + ' 条操作 <b>Trie()</b>：new 一个节点当根——它只有一张空儿子表 son 和 end=False，树上此刻只有入口、没有分叉。根不代表任何字符，它只是所有插入和查询的统一出发点。out 收下一个 null：构造函数没有返回值，这正是 LeetCode 期望序列里第一个 null 的来源。',
           do: draw({lay:kLayout(trie), tst:tst(trie), tags:snapTags(), opLabel, curName:'根',
                     outStr:JSON.stringify(out), hlVars:['out']})});

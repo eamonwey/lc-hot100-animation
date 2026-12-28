@@ -234,7 +234,7 @@ LC.register({
       {c:'violet', code:'best', text:'紫色 = 当前最佳回文（串上高亮 / 表上来源格）'}
     ],
 
-    codeTitle: '跟着高亮读代码——第 13 行变<span style="color:var(--green)">绿</span>＝两端相等（再看长度/里层）；变<span style="color:var(--red)">红</span>＝两端不等直接判死。填表轨迹：主对角线 → 一条条往右上的斜线。',
+    codeTitle: '跟着高亮读代码——第 13 行变<span style="color:var(--green)">绿</span>＝两端不等，第 14 行写入 False。变<span style="color:var(--red)">红</span>表示两端相等，再看长度或内层。填表轨迹：主对角线 → 一条条往右上的斜线。',
 
     legend: [
       {c:'orange', text:'(i,j) 正在填的格子'},
@@ -349,7 +349,7 @@ LC.register({
         do: draw({mat:disp(), note:'（预告）空表未填 · 左下三角 = 死区', st:stOf(null, false),
                   vars:{n:n, L:'—', i:'—', j:'—', max_len:'—', begin:'—'}})});
 
-      F.push({hl:[4,5], ok: n < 2 ? 4 : undefined, no: n < 2 ? undefined : 4,
+      F.push({hl:[4], ok: n < 2 ? 4 : undefined, no: n < 2 ? undefined : 4,
         tag:'边界检查', cls: n < 2 ? 't-green' : 't-blue',
         msg: n < 2
           ? 'n = ' + n + ' &lt; 2：空串/单字符本身就是回文，第 5 行直接 <code>return s</code>——连表都不用开，因为根本没有"长度 ≥ 2 的子串"可枚举。这个后门也保证了后面 max_len = 1 的保底永远合法。'
@@ -396,7 +396,7 @@ LC.register({
         for(let i = 0; i + L - 1 < n; i++){
           const j = i + L - 1;
           const eq = s[i] === s[j];
-          F.push({hl:[11,12,13], ok: eq ? 13 : undefined, no: eq ? undefined : 13,
+          F.push({hl:[11,12,13], ok: eq ? undefined : 13, no: eq ? 13 : undefined,
             tag:'比 (' + i + ',' + j + ')', cls:'t-ink',
             msg:'长度 ' + L + ' 斜线上轮到左端点 <b>i = ' + i + '</b>：右端点被公式定死 <code>j = i + L − 1 = ' + j + '</code>。比较两端字符：s[' + i + '] = <code>' + LCesc(s[i]) + '</code> vs s[' + j + '] = <code>' + LCesc(s[j]) + '</code>' +
               (eq ? ' —— <b>相等</b>，外壳成立，s[i..j] 有戏，但还要按长度决定查不查里层。' : ' —— <b>不等</b>。回文必须两头镜像，第一层外壳就对不上，里层不用看，下一帧直接判死。') +

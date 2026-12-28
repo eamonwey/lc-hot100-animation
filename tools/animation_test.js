@@ -28,6 +28,11 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
   }`,s);
   const inputs = [{values:{}},...(cfg.presets || [])];
   const validate = input => s.LC.validateInput(cfg, input);
+  if(cfg.order === 34){
+    assert.deepEqual(copy(s.LC.parseGridStr('[[],[]]',false,true)),[[],[]]);
+    assert.deepEqual(copy(s.LC.parseGridStr('[]\n1,2\n[]',false,true)),[[],[1,2],[]]);
+    assert.deepEqual(copy(s.LC.parseGridStr('[]\n1,2')),[[1,2]]);
+  }
   if(cfg.order === 12){
     assert.throws(() => validate({s:'a',t:''}), /不能为空/);
     inputs.push({values:{s:'aaaaab',t:'aab'},answer:'aab'});
@@ -66,9 +71,46 @@ for(const file of fs.readdirSync(path.join(ROOT,'pages')).filter(f => /^p\d+\.ht
       else calls.set(method + ':' + args[0],copy(args.slice(1)));
     }});
     const frames = sc.steps(copy(input));
+    const lines = sc.code.split('\n');
+    if(cfg.order === 2){
+      const groups = new Set();
+      const checks = frames.filter(f => f.tag === '查表');
+      assert.equal(checks.length,input.strs.length);
+      input.strs.forEach((word,j)=>{
+        const key = [...word].sort().join('');
+        assert.equal(groups.has(key) ? checks[j].no : checks[j].ok,6,file);
+        groups.add(key);
+      });
+    }
+    if(cfg.order === 26 && input.pos >= 0){
+      assert.equal(frames.find(f=>f.tag==='再次相遇')?.no,9,file);
+    }
     for(let i=frames.length-1;i>=0;i--){
       const frame = frames[i], actual = capture(frame);
       const where = file+' solution '+si+' step '+(i+1)+' '+frame.tag;
+      const {hl,ok,no,tag} = frame;
+      assert(hl?.length, where+' missing highlight');
+      for(const line of hl) assert(lines[line-1]?.trim(),where+' invalid or blank line '+line);
+      for(const line of [ok,no]) if(line != null) assert(hl.includes(line),where+' flag outside highlight');
+      if(no != null){
+        assert.notEqual(no,ok,where+' conflicting flags');
+        // 条件为假时，不能同时高亮缩进到该分支内的语句。
+        const guard = lines[no-1];
+        if(/^\s*(?:if|elif|while|for)\b.*:\s*(?:#.*)?$/.test(guard)){
+          for(let j=no;j<lines.length;j++){
+            if(!lines[j].trim() || lines[j].trimStart().startsWith('#')) continue;
+            if(lines[j].search(/\S/) <= guard.search(/\S/)) break;
+            assert(!hl.includes(j+1),where+' inactive branch '+(j+1));
+          }
+        }
+      }
+      if(cfg.order === 94 && si === 1 && tag.startsWith('比 (')){
+        const [l,r] = tag.match(/\d+/g).map(Number);
+        assert.equal(input.s[l] === input.s[r] ? no : ok,13,where);
+      }
+      if(cfg.order === 100 && !si && tag === '草稿已记'){
+        assert(hl.includes(frames[i-1].tag.startsWith('复活') ? 17 : 15),where);
+      }
       if(snapshots.has(frame)) assert.equal(actual,snapshots.get(frame),where+' changed after creation');
       if(cfg.order === 32 && si === 0 && input.head.length){
         const calls = JSON.parse(actual);

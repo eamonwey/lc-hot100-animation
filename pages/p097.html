@@ -203,7 +203,7 @@ LC.register({
       do: draw({vals: nums.slice(), st: stOf({}), mk: mkOf(),
                 vars:{low:low, cur:cur, high:high}})});
 
-    F.push({hl:[13], tag:'原地完成', cls:'t-dark',
+    F.push({hl:[4], tag:'原地完成', cls:'t-dark',
       msg:'原地修改完成——<b>原题不返回任何值，nums 本身就是答案</b> = <b>[' + nums.join(',') + ']</b> 🎉 复盘：cur 每轮至少吃掉一格未知区（遇 2 时靠 high 左移缩区），一趟扫描必然终止；全程只交换、不开新数组，时间 O(n)、空间 O(1)。带走那句口诀——<b>遇 2 换来的数要再看一眼，cur 不许动</b>。',
       do: draw({vals: nums.slice(), st: stOf({}), mk:[], res: null})});
 

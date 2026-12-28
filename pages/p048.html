@@ -31,8 +31,8 @@ LC.register({
     {c:'violet', code:'target', text:'最近公共祖先（第一个凑齐 2 个的节点）'}
   ],
 
-  codeTitle: '跟着高亮读代码——第 5 行变<span style="color:var(--green)">绿</span>＝踩到了 p/q（或空位）；' +
-             '第 10 行变绿＝凑齐 2 个，当前节点就是答案。',
+  codeTitle: '跟着高亮读代码——第 5 行变<span style="color:var(--green)">绿</span>＝遇到空节点，第 8 行变绿表示遇到 p 或 q；' +
+             '第 10 行变绿＝首次凑齐两个目标，当前节点就是答案。',
 
   idea: '每棵子树汇报"找到几个目标"；第一个从左右凑齐 2 个的节点，就是 p、q 的最近公共祖先。',
 
@@ -437,7 +437,7 @@ LC.register({
         return F;
       }
 
-      F.push({hl:[12,13,14,15,16,17], no:16, tag:'定位 p 和 q', cls:'t-ink',
+      F.push({hl:[12,13,14,15,16], no:16, tag:'定位 p 和 q', cls:'t-ink',
         msg:'父指针表齐了（' + parRows.length + ' 行）。p、q 在真实调用中是<b>节点对象</b>，代码按身份（<code>nd is p</code>）在表里把它们定位出来——树上仍用值 ' + LCesc(String(pv)) + ' 和 ' + LCesc(String(qv)) + ' 标注方便观看：都找到了（第 16~17 行"找不到就返回 None"的保险丝没用上）。接下来第二幕：把 p 的祖先链装进集合。',
         do: draw(base({rec: pNodeKey, vars: mkVars('② p 链入集合', pNodeKey)}))});
       F.push({hl:[18], tag:'开集合', cls:'t-ink',
@@ -468,13 +468,13 @@ LC.register({
         const hit = ancKeys.has(qn);
         if(hit){
           lca = qn;
-          F.push({hl:[22], ok:22, tag:'命中！', cls:'t-violet',
+          F.push({hl:[22], no:22, tag:'命中！', cls:'t-violet',
             msg:'<code>qn</code>（节点 ' + vName(qn) + '）查集合——按节点身份比对：' + vName(qn) + ' ∈ {' + ancVals.join(', ') + '} → <b>命中！</b>q 上溯路上第一个撞进集合的节点就是最近公共祖先——它既在 p 的祖先链上，又是 q 走到的最低公共节点；再往上虽然也还是公共祖先，但只会更远。树上' + nm(qn) + '标紫。',
             do: draw(base({qCur: qn, lca: qn, hlK: String(byKey[qn].val), vars: mkVars('③ q 上溯查表', null)}))});
           break;
         }
         const nxt = parMap.has(qn) ? parMap.get(qn) : null;
-        F.push({hl:[22,23], no:22, tag:'q 查集合', cls:'t-orange',
+        F.push({hl:[22,23], ok:22, tag:'q 查集合', cls:'t-orange',
           msg:'<code>qn</code>（节点 ' + vName(qn) + '）查集合：{' + ancVals.join(', ') + '} 里<b>没有</b> ' + vName(qn) + ' → <code>qn = parent[' + vName(qn) + ']</code> = ' + (nxt == null ? 'None' : vName(nxt)) + (nxt == null ? '。' : '，q 沿父链上溯到' + nm(nxt) + '，走一步查一站。') + '从 q 自己开始查是对的：万一 p、q 相同或 p 就是 q 的祖先，第一脚就踩中。',
           do: draw(base({qCur: qn, hlK: String(byKey[qn].val), vars: mkVars('③ q 上溯查表', null)}))});
         qPath.push(qn);

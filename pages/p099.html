@@ -185,7 +185,7 @@ LC.register({
                   vars:{slow:slow, fast:fast}})});
 
       const met = slow === fast;
-      F.push({hl:[7,8], ok:met ? 7 : undefined, no:met ? undefined : 7,
+      F.push({hl:met ? [7,8] : [7], ok:met ? 7 : undefined, no:met ? undefined : 7,
         tag:met ? '圈里相遇！' : '还没追上', cls:met ? 't-green' : 't-red',
         msg:met
           ? 'slow = fast = <b>' + slow + '</b> 号站，追上了 → <code>break</code>！为什么一定追得上？快针先进圈绕圈跑，等慢针也进圈后，快针每轮拉近 1 步、差距又不足一圈，最多再绕一圈必碰头。但相遇点是"追及问题的碰头处"，<b>一般不是圈入口</b>——入口得靠第二阶段算出来。'
@@ -370,7 +370,7 @@ LC.register({
           const st = {};
           for(let j = 0; j < k; j++) st[j] = nums[j] <= mid ? 'in' : 'muted';
           st[k] = 'active';
-          F.push({hl:[7,8,9], ok:hit ? 8 : undefined, no:hit ? undefined : 8,
+          F.push({hl:hit ? [7,8,9] : [7,8], ok:hit ? 8 : undefined, no:hit ? undefined : 8,
             tag:'数数 ' + (k + 1) + '/' + m, cls:hit ? 't-blue' : 't-grey',
             msg: hit
               ? '数到第 ' + (k + 1) + ' 格：nums[' + k + '] = ' + nums[k] + ' ≤ mid = ' + mid + ' ✓ 计入 → <code>cnt = ' + cnt + '</code>。已扫 ' + (k + 1) + '/' + m + ' 格，蓝格都是"挤笼子的候选"。'

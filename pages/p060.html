@@ -30,7 +30,7 @@ LC.register({
   ],
 
   codeTitle: '跟着高亮读代码——第 16 行变<span style="color:var(--green)">绿</span>＝这段是回文、切下它！' +
-             '变<span style="color:var(--red)">红</span>＝不是回文、换更长的段试；第 19 行紫色＝撤销回溯。',
+             '变<span style="color:var(--red)">红</span>＝不是回文、换更长的段试；第 19 行撤销选择，对应紫色回溯标签。',
 
   idea: '每层只决定"下一刀切到哪"：枚举 end → isPal 双指针验货 → 切下、递归、撤销。start 走到 len(s) 就收一份答案。',
 

@@ -200,7 +200,7 @@ LC.register({
           do: draw(base())});
         return;
       }
-      F.push({hl:[7,8], no:7, tag:'进入子树', cls:'t-blue',
+      F.push({hl:[7], no:7, tag:'进入子树', cls:'t-blue',
         msg:'进入 <b>go(' + nm(kk) + ', cur=' + cur + ')</b>：从父亲手里接过前缀和 cur=' + cur + '（根走到父亲为止的累加和）。节点存在 → 先把自己的值加进去，得到"根到' + nm(kk) + '"的前缀和。画面：调用栈压入新的一层。',
         do: draw(base({stack}))});
 
@@ -467,7 +467,7 @@ LC.register({
         const guard = (byKey[kk].left == null && byKey[kk].right == null)
           ? '（它是叶子，两个 if 都跳过，直接返回）'
           : ((byKey[kk].left == null ? '（左子树为空，跳过）' : '') + (byKey[kk].right == null ? '（右子树为空，跳过）' : ''));
-        F.push({hl:[15,16,17,18], tag:'起点收工', cls:'t-ink',
+        F.push({hl:[15, ...(byKey[kk].left == null ? [] : [16]), 17, ...(byKey[kk].right == null ? [] : [18])], tag:'起点收工', cls:'t-ink',
           msg:'以' + nm(kk) + '为起点收工：命中 <b>' + startHits + '</b> 条。外层继续点名：左右子树里的节点也要逐个请出来当起点' + guard + '。把"起点 × 向下路径"的组合全部数完，答案就齐了。',
           do: draw(base({start: kk, cur: null, path: [], pathHtml: '（这段起点找完了）',
                          vars: {起点: byKey[kk].val, cur: '—', ans: ans}}))});
@@ -476,7 +476,7 @@ LC.register({
       }
 
       if(T.root == null){
-        F.push({hl:[19], ok:19, tag:'空树', cls:'t-grey',
+        F.push({hl:[19], no:19, tag:'空树', cls:'t-grey',
           msg:'根为空 → <code>if root</code> 不成立，外层连一次探路都不会发起。没有节点就没有路径，<code>ans</code> 保持 0。',
           do: draw(base({}))});
         F.push({hl:[21], tag:'返回', cls:'t-dark',

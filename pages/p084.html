@@ -222,8 +222,8 @@ LC.register({
           '每算出一个数立刻记进 <span class="var g">memo</span> 表；下次再有人问同一个金额，查表直接返回、<b>绝不重算</b>。' +
           '递归树看着吓人，其实每个金额只真算一次——盯住 memo 表一格一格被点亮。',
 
-    codeTitle: '跟着高亮读代码——第 9~10 行变<span style="color:var(--green)">绿</span>＝查表命中、答案白拿；' +
-               '第 13 行递归追问子问题；第 16 行算完立刻写表。红色＝这条路死掉（−1），不影响别的路。',
+    codeTitle: '跟着高亮读代码——第 9 行变<span style="color:var(--green)">绿</span>＝查表命中、答案白拿；' +
+               '第 13 行递归追问子问题；第 16 行算完立刻写表。第 14 行变红表示子问题无解或没有更省的方案。',
 
     idea: 'dp(x) = min(dp(x−c)) + 1，自顶向下要答案、算完就记进 memo 表——和自底向上填表是同一个递推的两个方向。',
 
@@ -344,7 +344,7 @@ LC.register({
 
       function dp(x, ctx){                // ctx = {px, c, pbest}: 谁问的、问的哪枚、问时它的 best
         if(x < 0){
-          F.push({hl:[7,8].concat(ctx ? [14,15] : []), no: ctx ? 14 : 8, tag:'dp(' + x + ') 塞爆了', cls:'t-red',
+          F.push({hl:[7,8].concat(ctx ? [14] : []), ok:7, no: ctx ? 14 : undefined, tag:'dp(' + x + ') 塞爆了', cls:'t-red',
             msg:'<b>dp(' + x + ')</b>' + (ctx
               ? '：dp(' + ctx.px + ') 想把 <code>' + ctx.c + '</code> 当最后一枚，但 ' + ctx.px + ' − ' + ctx.c + ' = ' + x + ' &lt; 0——硬币塞爆了'
               : '') + ' → <code>return -1</code>：这条路当场判死。' + (ctx
@@ -357,7 +357,7 @@ LC.register({
         if(memo[x] !== null){
           const s = memo[x];
           const better = ctx ? (s !== -1 && s + 1 < ctx.pbest) : false;
-          F.push({hl:[9,10].concat(ctx ? [14,15] : []), ok:9, tag:'查表命中!', cls:'t-green',
+          F.push({hl:[9,10].concat(ctx ? (better ? [14,15] : [14]) : []), ok:9, tag:'查表命中!', cls:'t-green',
             msg:'<b>dp(' + x + ')</b> 又被问到' + (ctx ? '——它是 dp(' + ctx.px + ') 把 ' + ctx.c + ' 当最后一枚的子问题' : '') +
                 '：第 9 行一看 <code>memo[' + x + '] = ' + s + '</code>，<b>表里有 → 直接返回，不再重算！</b>（金色格子）这就是记忆化的全部意义：每个金额真正只算一次。' + (ctx && s !== -1
                   ? '回到 dp(' + ctx.px + ')：这枚硬币的总代价 = ' + s + ' + 1 = ' + (s + 1) + (better
@@ -388,7 +388,7 @@ LC.register({
           const better = sub !== -1 && sub + 1 < best;
           if(better) best = sub + 1;
           if(fresh){
-            F.push({hl:[12,13,14,15], ok: better ? 14 : undefined, no: better ? undefined : 14,
+            F.push({hl:better ? [12,13,14,15] : [12,13,14], ok: better ? 14 : undefined, no: better ? undefined : 14,
               tag:'dp(' + (x - c) + ') 汇报', cls: better ? 't-green' : 't-ink',
               msg: sub === -1
                 ? '子问题 dp(' + (x - c) + ') 真算完，汇报 <b>-1</b>：剩 ' + (x - c) + ' 元这些面额凑不出 → 第 14 行 <code>sub != -1</code> 过不去，把 <b>' + c + '</b> 当最后一枚作废，best 保持 ' + pbest + '。'

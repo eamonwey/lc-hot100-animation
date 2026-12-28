@@ -172,7 +172,7 @@ LC.register({
       }
     }
 
-    F.push({hl:[6], tag:'转置完成', cls:'t-green',
+    F.push({hl:[4], tag:'转置完成', cls:'t-green',
       msg:'转置完毕：整个矩阵沿紫框对角线翻了个面——看第 0 行，现在是 [' + m[0].join(', ') + ']，恰好是<b>原来第 0 列从上到下</b>的数，"行变列"名不虚传。' +
           '离顺时针 90° 还差最后一步：转置只管行列对调、不管行内顺序，每行现在只是"倒着排"，<b>再左右翻转一次</b>才到位。',
       do: draw({mat:snap(), states:diag(), vars:{阶段:'转置 ✓'}})});
@@ -208,7 +208,7 @@ LC.register({
     /* ---------- 返回 ---------- */
     const firstRow = [];
     for(let r = n - 1; r >= 0; r--) firstRow.push(LCesc(orig[r][0]));
-    F.push({hl:[9], tag:'原地完成', cls:'t-dark',
+    F.push({hl:[7], tag:'原地完成', cls:'t-dark',
       msg:'🎉 原地旋转完成——<b>原题不返回任何值，matrix 本身就是答案</b>。自检一下：顺时针转 90° 后，新矩阵的第 0 行应该 = 原来第 0 列<b>从下往上</b>读——正是 <code>' + firstRow.join(', ') +
           '</code>，对上了。口诀收好：<b>先转置、再左右翻 = 顺时针 90°</b>（想逆时针就换成"转置 + 上下翻"）。',
       do: (v) => {

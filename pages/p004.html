@@ -183,7 +183,7 @@ LC.register({
 
     const endStates = {};
     nums.forEach((v2, k) => { endStates[k] = k < slow ? 'done' : 'muted'; });
-    F.push({hl:[7], tag:'原地完成', cls:'t-dark',
+    F.push({hl:[4], tag:'原地完成', cls:'t-dark',
       msg:'fast 扫完整组：<b>' + slow + ' 个非零数保持原顺序排在左边（绿色），' + (nums.length - slow) + ' 个 0 全被挤到右边（灰色）</b> 🎉 数组被原地改好——<b>原题不返回任何值，nums 本身就是答案</b>；全程没开第二个数组。复盘：fast 每格只看一次是 O(n) 时间；只用了 slow 指针和一个交换暂存，O(1) 空间——双指针的"分区"套路：一个负责探路，一个守住边界。',
       do: draw({states:endStates, marks:marksAt(slow, nums.length),
                 vars:{slow:slow, fast:nums.length}, result:null})});

@@ -185,7 +185,7 @@ LC.register({
         path.push(')');
         F.push({hl:[13,14], ok:13, tag:'放 )', cls:'t-orange',
           msg:') 已放 ' + right + ' 个、( 已放 ' + left + ' 个 → <code>right &lt; left</code> 成立，<b>可以收口</b>：放进一个 )，path 变成 <code>' + pTxt() +
-              '</code>（第 ' + path.length + ' 格亮橙）。<code>right &lt; left</code> 是括号合法的命门——任何前缀里 ) 都不许追平或反超 (，否则像 "())" 那样后半截永远配不了对。接着执行 <code>dfs(' + left + ', ' + (right + 1) + ')</code>：right 从 ' + right + ' 加到 ' + (right + 1) + '。',
+              '</code>（第 ' + path.length + ' 格亮橙）。<code>right &lt; left</code> 是括号合法的命门——任何前缀里 ) 都不能多于 (，两者可以相等，否则像 "())" 那样后半截永远配不了对。接着执行 <code>dfs(' + left + ', ' + (right + 1) + ')</code>：right 从 ' + right + ' 加到 ' + (right + 1) + '。',
           do: draw({chars:path.slice(), pst:pSt(path.length - 1, 'just'),
                     vars:{left:left, right:right, '还差 )':left - right - 1}, hlv:['还差 )'], chips:ansSnap()})});
         dfs(left, right + 1, 15);
@@ -331,7 +331,7 @@ LC.register({
                                vars:{i:i, p:p, '括号内 a': a === '' ? '（空）' : a, '括号后 b': b === '' ? '（空）' : b}}))});
               const combo = '(' + a + ')' + b;
               dp[i].push(combo);
-              F.push({hl:[9], tag:'拼装入库', cls:'t-green',
+              F.push({hl:[9], ok:9, tag:'拼装入库', cls:'t-green',
                 msg:'<code>(' + esc(a) + ')' + esc(b) + '</code> 拼装完成 → <b>' + esc(combo) + '</b> 存入 dp[' + i + ']（第 ' + dp[i].length + ' 个，绿色新牌子）。括号内、括号后两段各自合法，外面套上一对新括号，结果<b>天然合法</b>——根本不用像回溯那样逐个检查合法性，零件对，成品一定对。',
                 do: draw(snap({rows: rowsFor(i), cur: dp[i].slice(), i:i,
                                parts:'刚入库：　<span class="mk-g">' + esc(combo) + '</span>　= ( ' + esc(a) + ' ) ' + esc(b),

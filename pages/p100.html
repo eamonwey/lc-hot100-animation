@@ -206,12 +206,12 @@ LC.register({
         if(alive && (live === 2 || live === 3)){
           b[r][c] |= 2;
           marked = true;
-          F.push({hl:[13,14,15], ok:15, tag:'存活 → 打标记', cls:'t-green',
+          F.push({hl:[13,14,15], ok:13, tag:'存活 → 打标记', cls:'t-green',
             msg:'自己现在是活的（最低位 1），live = ' + live + ' 正好落在 {2, 3} → 不挤不孤，<b>下代继续活</b>！执行 <code>|= 2</code> 在第 2 位打草稿：' + (b[r][c] - 2) + ' → <b>' + b[r][c] + '</b>（3 = 活→活）。旧状态仍住在最低位，邻居来数时 <code>&amp; 1</code> 照样读到 1。',
             do: draw({mat:snap(), states:(function(){ const s = {}; s[r + ',' + c] = 'just'; return s; })(),
                       vars:{r:r, c:c, live:live, 'board[r][c]':b[r][c]}})});
         }else if(alive){
-          F.push({hl:[13,14], no:14, tag:'太挤或太孤', cls:'t-red',
+          F.push({hl:[13,14], ok:13, no:14, tag:'太挤或太孤', cls:'t-red',
             msg:'自己是活的，但 live = ' + live + (live < 2 ? '，太孤单（活邻居不足 2 个）' : '，太拥挤（活邻居超过 3 个）') + ' → <b>下代死</b>。不打标记，数字保持 ' + b[r][c] + '：最低位还是 1（这一代它仍活着，邻居计数不受影响），但第 2 位是 0，转正 <code>&gt;&gt;= 1</code> 后自然归 0。',
             do: draw({mat:snap(), states:(function(){ const s = {}; s[r + ',' + c] = 'stale'; return s; })(),
                       vars:{r:r, c:c, live:live, 'board[r][c]':b[r][c]}})});
@@ -228,7 +228,7 @@ LC.register({
             do: draw({mat:snap(), vars:{r:r, c:c, live:live, 'board[r][c]':b[r][c]}})});
         }
         if(marked){
-          F.push({hl:[15], tag:'草稿已记', cls:'t-ink',
+          F.push({hl:alive ? [15] : [17], tag:'草稿已记', cls:'t-ink',
             msg:'(' + r + ',' + c + ') 格里现在躺着 <b>' + b[r][c] + '</b>，看似"变了质"，其实两位信息各管各的：<b>最低位 = 旧状态，第 2 位 = 下代草稿</b>。之后任何邻居来数它，<code>&amp; 1</code> 一屏蔽，读到的永远是旧状态——这就是敢在原数组上直接打标记的底气。',
             do: draw({mat:snap(), states:(function(){ const s = {}; s[r + ',' + c] = 'done'; return s; })(),
                       vars:{r:r, c:c, live:live, 'board[r][c]':b[r][c]}})});
@@ -430,7 +430,7 @@ LC.register({
       }
 
       const finalBoard = fresh.map(r => r.slice());
-      F.push({hl:[5,6], no:5, tag:'下一代完成', cls:'t-dark',
+      F.push({hl:[5], no:5, tag:'下一代完成', cls:'t-dark',
         msg:'🎉 全盘 ' + (m * n) + ' 格扫完，新板整体转紫标出下一代活细胞：<b>[' + finalBoard.map(r => '[' + r.join(',') + ']').join(', ') + ']</b>。复盘取舍：复制新板把"旧状态只读、新状态另存"做成物理隔离——零技巧、绝无污染，代价是多一块 O(m·n) 棋盘；主解法的原地版用二进制草稿位把空间压回 O(1)，那正是面试想考的巧劲。建议先会用这版打地基，再升级原地版。',
         do: draw({old:oldMat, nw:snapNew(), nst:newSt(), vars:{阶段:'完成'}, result:finalBoard})});
 

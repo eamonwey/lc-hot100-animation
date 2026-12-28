@@ -397,8 +397,8 @@ LC.register({
         F.push({hl:[2,3], ok:3, tag:'空链表', cls:'t-grey',
           msg:'head 为空 → <code>if not head</code> 成立，直接 <code>return None</code>：空链的深拷贝还是空。',
           do: (v) => { v.list('L', [], {label:'原链表'}); }});
-        F.push({hl:[14], tag:'返回', cls:'t-dark',
-          msg:'<code>dic</code> 里什么都没有——第 3 行就把空输入挡掉了，返回 []，后面两遍一次都不用走。',
+        F.push({hl:[3], tag:'返回', cls:'t-dark',
+          msg:'第 3 行直接返回 None，页面用 [] 表示空链表。无需创建字典或遍历节点。',
           do: (v) => { v.list('L', [], {label:'原链表'}); v.result([], {label:'返回结果'}); }});
         return F;
       }

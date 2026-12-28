@@ -263,7 +263,7 @@ LC.register({
           '递归顺着先修箭头往下问，若撞回橙色的"搜索中"，说明先修链绕回了自己 → 有环。盯住图上变色和右侧递归栈的起伏。',
 
     codeTitle: '跟着高亮读代码——第 8 行<span style="color:var(--orange)">踩入标橙</span>、第 14 行<span style="color:var(--green)">回溯标绿</span>；' +
-               '第 10 行变<span style="color:var(--red)">红</span>＝撞上"搜索中"的先修，当场宣判有环。',
+               '第 10 行变<span style="color:var(--green)">绿</span>＝撞上"搜索中"的先修，当场宣判有环。',
 
     idea: 'DFS 三色判环：u 能修完 ⇔ 它的先修都能修完；递归撞上"搜索中"＝先修成环。',
 
@@ -417,7 +417,7 @@ LC.register({
           }
           if(color[v2] === 0){
             edgeSt[u + '-' + v2] = 'e-active';
-            F.push({hl:[9,12], ok:12, tag:'递归证明先修', cls:'t-blue',
+            F.push({hl:[9,10,12], tag:'递归证明先修', cls:'t-blue',
               msg:'课 ' + LCesc(u) + ' 的先修课 ' + LCesc(v2) + ' 还是白色（未搜）→ <code>dfs(' + LCesc(v2) + ')</code> 递归下去先证明它。为什么必须先问它：课 ' + LCesc(u) + ' 的"能修完"要以课 ' + LCesc(v2) + ' 的"能修完"为前提——前提没证明，结论就是空中楼阁。闪橙的箭头标出这条正在追问的先修边。',
               do: draw(snap())});
             const ok = dfs(v2);
@@ -427,7 +427,7 @@ LC.register({
                 msg:'dfs(课' + LCesc(v2) + ') 返回 <b>True</b> → 先修课 ' + LCesc(v2) + ' 证明通过，箭头转绿（这条先修关系已兑现）。回到第 12 行：<code>not dfs(' + LCesc(v2) + ')</code> = not True = False → 条件不成立，不用返回，继续查课 ' + LCesc(u) + ' 的下一门先修。课 ' + LCesc(u) + ' 的证明又稳了一分。',
                 do: draw(snap())});
             } else {
-              F.push({hl:[13], tag:'先修失败, 连坐', cls:'t-red',
+              F.push({hl:[12,13], ok:12, tag:'先修失败, 连坐', cls:'t-red',
                 msg:'dfs(课' + LCesc(v2) + ') 返回 <b>False</b> → 它的先修链里有环，课 ' + LCesc(v2) + ' 都修不完，依赖它的课 ' + LCesc(u) + ' 更修不完 → 第 13 行 <code>return False</code>。失败像多米诺一样沿递归栈往上倒：课 ' + LCesc(u) + ' 出栈，它的调用者也会立刻收到 False——整条路径上的课全部判定失败。',
                 do: draw(snap())});
               stk.pop();
@@ -458,12 +458,12 @@ LC.register({
             do: draw(snap())});
           continue;
         }
-        F.push({hl:[16,17], ok:17, tag:'从课 ' + u + ' 出发', cls:'t-blue',
+        F.push({hl:[16,17], tag:'从课 ' + u + ' 出发', cls:'t-blue',
           msg:'外层 for 轮到课 ' + LCesc(u) + '：<code>color[' + LCesc(u) + '] == 0</code> 成立（还是白色）→ 调 <code>dfs(' + LCesc(u) + ')</code> 从它出发做一轮完整证明。外层这个循环保证<b>每块没碰过的白色区域都有人接管</b>：证明过的区域绿成一片，剩下的白色部分总有下一轮来兜底。',
           do: draw(snap())});
         const ok = dfs(u);
         if(!ok){
-          F.push({hl:[18], tag:'判负返回', cls:'t-red',
+          F.push({hl:[17,18], ok:17, tag:'判负返回', cls:'t-red',
             msg:'<code>not dfs(' + LCesc(u) + ')</code> = not False = True → 条件成立，<code>return False</code>：图中存在环，课程永远修不完。画面里留下的橙色课就是卡在环里的成员——它们的 color 停在 1，永远升不了绿。',
             do: draw(snap({res:false}))});
           return F;

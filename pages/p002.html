@@ -27,7 +27,7 @@ LC.register({
     {c:'green',  code:'groups', text:'哈希表：钥匙 → 同组单词'}
   ],
 
-  codeTitle: '跟着高亮读代码——<code>if key not in groups</code> 变<span style="color:var(--green)">绿</span>＝查到了老钥匙直接入组，变<span style="color:var(--red)">红</span>＝新钥匙要先开新组。',
+  codeTitle: '跟着高亮读代码——<code>if key not in groups</code> 变<span style="color:var(--green)">绿</span>＝新钥匙要先开新组，变<span style="color:var(--red)">红</span>＝已有分组，直接加入。',
 
   legend: [
     {c:'orange', text:'当前单词'},
@@ -150,11 +150,11 @@ LC.register({
         do: draw({wst:wordsStates(wi), wmk:wordsMarks(wi), keyArr:keyArr, keySt:keySt, map:mapSnap(),
                   vars:{i:wi, s:LCesc(s), key:LCesc(key)}})});
 
-      F.push({hl:[6], ok: exists ? 6 : undefined, no: exists ? undefined : 6, tag:'查表',
-        cls: exists ? 't-green' : 't-red',
+      F.push({hl:[6], ok: exists ? undefined : 6, no: exists ? 6 : undefined, tag:'查表',
+        cls: exists ? 't-blue' : 't-green',
         msg: exists
           ? '查 <code>groups</code>：钥匙 "' + LCesc(key) + '" <b>已经在表里！</b>（同名钥匙那行被高亮）——说明之前进来过它的同款词，那组名单现在是 [' + LCesc(groups.get(key).join(', ')) + ']。钥匙相同 ⇔ 字母构成完全相同 ⇔ 互为异位词，直接入组，不用开新组。'
-          : '查 <code>groups</code>：没有 "' + LCesc(key) + '" 这把钥匙 ✗——它在全表第一次出现（没有任何一行被高亮）。注意不能硬塞进任何现有组：钥匙不同说明字母构成不同，绝不是异位词，硬塞会让那一组混进外人、答案就错了。正确做法是下一步先开新组。',
+          : '查 <code>groups</code>：没有 "' + LCesc(key) + '" 这把钥匙，<code>not in</code> 成立——它在全表第一次出现（没有任何一行被高亮）。注意不能硬塞进任何现有组：钥匙不同说明字母构成不同，绝不是异位词，硬塞会让那一组混进外人、答案就错了。正确做法是下一步先开新组。',
         do: draw({wst:wordsStates(wi), wmk:wordsMarks(wi), keyArr:keyArr, keySt:keySt,
                   map:mapSnap(), hlK: exists ? key : undefined,
                   vars:{i:wi, s:LCesc(s), key:LCesc(key)}})});

@@ -175,7 +175,7 @@ LC.register({
                             markers: mk(0, n - 1, null), vars:{l:l, r:r, mid:'—', target:target}});
       })()});
 
-    F.push({hl:[8,13,14,15,16,17,18], tag:'分支地图', cls:'t-grey',
+    F.push({hl:[8,9,10,11,12,13,14,15,16,17,18], tag:'分支地图', cls:'t-grey',
       msg:'整段代码只有两个岔路口：<b>第 8 行</b>判断哪半有序——成立走 9~12（左半有序），不成立走 13~17（右半有序）；两半都容不下 target 时由 <b>第 18 行</b> return -1 兜底。每轮的套路固定三拍：<b>认出有序半 → 查 target 在不在它的数值范围里 → 扔掉确认不含 target 的那一半</b>。预设 [6,7,0,1,2,4,5] 和「找 3」会走右半分支，可以对照着看。',
       do: draw({phase:'分支地图', states: stOf(0, n - 1, null), markers: mk(0, n - 1, null),
                 vars:{l:l, r:r, mid:'—', target:target}})});
